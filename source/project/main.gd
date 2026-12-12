@@ -164,7 +164,7 @@ const LEVELS := [
 	{"name":"7 · The Harbor", "ground":Color(0.62,0.55,0.42), "stripe":Color(0.68,0.60,0.47),
 	 "zoneb":Color(0.72,0.58,0.40), "switch":null, "plate":Vector2(-11,7), "birdhouse":false,
 	 "yard":Rect2(-13,-9,26,18), "start":Vector3(-11,0,-7), "divider_x":5.0, "gate_z":-4.0,
-	 "walls":[[-4,4.5,12.0,8.0],[8,4,8.0,0.9]], "wall_color":Color(0.30,0.60,0.72), "wall_h":0.12,
+	 "walls":[[-4,4.5,12.0,8.0]], "wall_color":Color(0.30,0.60,0.72), "wall_h":0.12,
 	 "intro":"L-shaped dock. Heavy cargo on the plate opens the pier gate.",
 	 "layout":[
 		["apple",-11.5,-5.5,0],["apple",-10.8,-4.8,0],["apple",-6,-7.5,0],["apple",2,-7.8,0],
