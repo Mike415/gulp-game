@@ -913,6 +913,21 @@ func _update_props(delta: float) -> void:
 					if maxf(cs.x, cs.z) > hole_r * 2.0:
 						body.apply_torque(Vector3(1, 0, 0.35).normalized() * body.mass * 2.6)
 					body.apply_central_force(Vector3(0, -body.mass * 18.0, 0))
+				elif body.position.y < p.home_y + 0.05 and Vector2(body.position.x - hole_pos.x, body.position.z - hole_pos.z).length() < hole_r + maxf(TYPES[p.type][2].x, TYPES[p.type][2].z) * 0.5:
+					# edge tipping: hole edge under part of the prop (a table
+					# leg, a ball's curve) — that side loses support and drops
+					var to_hole := hole_pos - body.position
+					to_hole.y = 0
+					var d := to_hole.length()
+					var pr: float = maxf(TYPES[p.type][2].x, TYPES[p.type][2].z) * 0.5
+					var overlap := clampf((hole_r + pr - d) / maxf(pr, 0.2), 0.0, 1.0)
+					if overlap > 0.05 and d > 0.05:
+						body.sleeping = false
+						var dir := to_hole / d
+						body.apply_central_force(dir * body.mass * 9.0 * overlap + Vector3(0, -body.mass * 14.0 * overlap, 0))
+						# tip toward the hole: torque axis perpendicular to dir
+						var axis := Vector3(dir.z, 0, -dir.x)
+						body.apply_torque(axis * body.mass * 3.2 * overlap)
 				elif body.position.y < p.home_y - 0.12 and Vector2(body.position.x - hole_pos.x, body.position.z - hole_pos.z).length() < hole_r * 0.9:
 					# actually sunk into the opening (center below ground and
 					# over the hole): throat funnel finishes the job. Distance
