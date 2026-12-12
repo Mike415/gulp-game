@@ -124,7 +124,7 @@ const LEVELS := [
 	{"name":"5 · Campsite Loop", "ground":Color(0.22,0.45,0.22), "stripe":Color(0.26,0.50,0.25),
 	 "zoneb":Color(0.35,0.55,0.30), "switch":Vector2(11.5,-7.5), "plate":null, "birdhouse":false,
 	 "yard":Rect2(-13,-9,26,18), "start":Vector3(-11,0,7), "divider_x":6.0, "gate_z":0.0,
-	 "walls":[[0,0,10.0,7.0],[-9,-4,0.9,6.0],[9,5,6.0,0.9]], "wall_color":Color(0.25,0.55,0.75),
+	 "walls":[[0,0,10.0,7.0]], "wall_color":Color(0.25,0.55,0.75), "wall_h":0.12,
 	 "intro":"Around the lake! The target hides on the far shore.",
 	 "layout":[
 		["apple",-11.5,5.5,0],["apple",-10.8,6.2,0],["apple",-6,7.5,0],["apple",3,7.8,0],["apple",-11,-7.5,0],
@@ -162,7 +162,7 @@ const LEVELS := [
 		["car",14.5,0.5,0],["car",8.5,-1.2,180],
 	]},
 	{"name":"7 · The Harbor", "ground":Color(0.62,0.55,0.42), "stripe":Color(0.68,0.60,0.47),
-	 "zoneb":Color(0.30,0.60,0.72), "switch":null, "plate":Vector2(-11,7), "birdhouse":false,
+	 "zoneb":Color(0.72,0.58,0.40), "switch":null, "plate":Vector2(-11,7), "birdhouse":false,
 	 "yard":Rect2(-13,-9,26,18), "start":Vector3(-11,0,-7), "divider_x":5.0, "gate_z":-4.0,
 	 "walls":[[-4,4.5,12.0,8.0],[8,4,8.0,0.9]], "wall_color":Color(0.30,0.60,0.72), "wall_h":0.12,
 	 "intro":"L-shaped dock. Heavy cargo on the plate opens the pier gate.",
