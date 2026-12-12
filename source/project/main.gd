@@ -32,14 +32,14 @@ const TYPES := {
 	"umbrella":[0.45, 0.140, Vector3(0.55,2.10,0.55), 2.5],
 	"cooler":  [0.55, 0.130, Vector3(1.00,0.85,0.65), 4.5],
 	"surfboard":[0.60,0.150, Vector3(0.65,2.15,0.25), 2.0],
-	"tent":    [1.25, 0.500, Vector3(2.30,1.65,2.25), 10.0],
+	"tent":    [1.25, 0.500, Vector3(2.10,1.50,2.05), 10.0],
 	"barrel":  [0.42, 0.090, Vector3(0.72,0.95,0.72), 3.0],
 	"mailbox": [0.42, 0.090, Vector3(0.70,0.90,0.40), 1.5],
 	"hydrant": [0.34, 0.070, Vector3(0.55,0.95,0.55), 2.5],
 	"campfire":[0.62, 0.160, Vector3(1.25,0.95,1.25), 3.0],
-	"boat":    [1.55, 0.600, Vector3(4.40,3.10,1.60), 18.0],
+	"boat":    [1.35, 0.600, Vector3(3.00,2.20,1.40), 18.0],
 	"lamppost":[0.50, 0.120, Vector3(0.45,3.35,0.45), 4.0],
-	"duck":    [0.34, 0.080, Vector3(0.85,0.85,0.65), 1.0],
+	"duck":    [0.34, 0.080, Vector3(0.70,0.70,0.55), 1.0],
 }
 
 # level layout: [type, x, z, rot_y_deg]
@@ -857,10 +857,16 @@ func _update_props(delta: float) -> void:
 		if p.type == "duck" and p.state == "idle" and body.position.y > -0.2:
 			var away := body.position - hole_pos
 			away.y = 0
-			var flee := away.length() < 3.2
+			# caught: centered over a hole that fits it, it drops instead
+			# of skating across at full flee speed
+			var caught: bool = TYPES[p.type][0] <= hole_r and away.length() < hole_r * 0.75
+			var flee: bool = away.length() < 3.2 and not caught
 			var dir := away.normalized() if flee else Vector3(sin(elapsed * 0.7 + p.seed), 0, cos(elapsed * 0.53 + p.seed))
-			body.linear_velocity.x = dir.x * (2.6 if flee else 1.1)
-			body.linear_velocity.z = dir.z * (2.6 if flee else 1.1)
+			var spd := 0.0 if caught else (2.6 if flee else 1.1)
+			body.linear_velocity.x = dir.x * spd
+			body.linear_velocity.z = dir.z * spd
+			if caught:
+				body.linear_velocity.y = minf(body.linear_velocity.y, -2.0)
 			body.rotation.y = atan2(-dir.z, dir.x)
 		match p.state:
 			"idle", "perched":
@@ -871,8 +877,10 @@ func _update_props(delta: float) -> void:
 				elif TYPES[p.type][0] <= hole_r * 1.0 and Vector2(body.position.x - hole_pos.x, body.position.z - hole_pos.z).length() < hole_r * 0.70 and body.position.y < p.home_y + 0.05:
 					# fits and centered but bridging (long things): nose it in
 					body.sleeping = false
-					body.apply_torque(Vector3(1, 0, 0.35).normalized() * body.mass * 1.1)
-					body.apply_central_force(Vector3(0, -body.mass * 8.0, 0))
+					var cs: Vector3 = TYPES[p.type][2]
+					if maxf(cs.x, cs.z) > hole_r * 2.0:
+						body.apply_torque(Vector3(1, 0, 0.35).normalized() * body.mass * 2.6)
+					body.apply_central_force(Vector3(0, -body.mass * 18.0, 0))
 				elif body.position.y < p.home_y - 0.12 and Vector2(body.position.x - hole_pos.x, body.position.z - hole_pos.z).length() < hole_r * 0.9:
 					# actually sunk into the opening (center below ground and
 					# over the hole): throat funnel finishes the job. Distance
@@ -1084,15 +1092,21 @@ func _run_test() -> void:
 		var guard := 0
 		while p.state not in ["stored", "eating"] and guard < 60:
 			var ang := guard * 0.9
-			var orb := minf(hole_r * 0.35, 0.3) if TYPES[p.type][0] > 0.8 else 0.0
+			var orb := 0.0 if guard < 24 else 0.25
 			hole_pos = Vector3(p.body.position.x + cos(ang) * orb, 0, p.body.position.z + sin(ang) * orb)
 			await get_tree().create_timer(0.25).timeout
 			guard += 1
-		assert(p.state in ["stored", "eating"], "could not eat %s pos=%s hole_r=%.2f eaten=%d" % [p.type, str(p.body.position), hole_r, eaten_count])
+		if p.state not in ["stored", "eating"]:
+			print("TEST FAIL could not eat %s pos=%s hole_r=%.2f eaten=%d" % [p.type, str(p.body.position), hole_r, eaten_count])
+			get_tree().quit(1)
+			return
 		await get_tree().create_timer(0.6).timeout
 	await get_tree().create_timer(1.0).timeout
 	print("TEST eaten=%d/%d hole_r=%.2f won=%s" % [eaten_count, props.size(), hole_target_r, won])
-	assert(won, "should have won")
+	if not won:
+		print("TEST FAIL should have won")
+		get_tree().quit(1)
+		return
 	print("TEST PASS")
 	get_tree().quit()
 
