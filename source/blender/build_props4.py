@@ -1,0 +1,10 @@
+exec(open('/home/hatch/workspace/hole-game/blender/build_props.py').read().split('clear()\nfor fn in')[0])
+def duck():
+    sphere("body",(0,0,0.32),0.34,YELLOW,scale=(1.25,0.9,0.85))
+    sphere("head",(0.38,0,0.62),0.22,YELLOW)
+    cone("beak",(0.62,0,0.58),0.13,0.03,0.22,ORANGE,rot=(0,math.radians(90),0))
+    sphere("eye1",(0.48,0.13,0.70),0.035,BLACK)
+    sphere("eye2",(0.48,-0.13,0.70),0.035,BLACK)
+    cone("tail",(-0.42,0,0.45),0.16,0.03,0.3,YELLOW,rot=(0,math.radians(-70),0))
+    export("duck")
+clear(); duck(); print("DUCK DONE")

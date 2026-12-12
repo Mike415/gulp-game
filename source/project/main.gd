@@ -39,6 +39,7 @@ const TYPES := {
 	"campfire":[0.62, 0.160, Vector3(1.25,0.95,1.25), 3.0],
 	"boat":    [1.55, 0.600, Vector3(4.40,3.10,1.60), 18.0],
 	"lamppost":[0.50, 0.120, Vector3(0.45,3.35,0.45), 4.0],
+	"duck":    [0.34, 0.080, Vector3(0.85,0.85,0.65), 1.0],
 }
 
 # level layout: [type, x, z, rot_y_deg]
@@ -136,7 +137,7 @@ const LEVELS := [
 		["barrel",-11,0.5,0],["barrel",-4,-8,0],
 		["umbrella",-6.5,5.8,0],["surfboard",3.5,-7.8,20],
 		["bench",0,8,0],["bench",-8,-8,90],
-		["tent",-10.5,7.8,30],
+		["tent",-10.5,7.8,30],["duck",-5,6,0],["duck",6,-6,0],
 		["crate",7.5,-7,20],["cooler",8,3,0],["chair",10,-4,180],["barrel",11,6,0],
 		["picnic_table",9.5,0.5,90],["tent",10.5,-7.5,-60],["tree",12,7.5,0],
 	]},
@@ -154,7 +155,7 @@ const LEVELS := [
 		["crate",-7,-2,15],["crate",-6.3,-2.1,-10],["crate",3,3,25],
 		["barrel",-11,-0.5,0],["barrel",-2,-1.5,0],
 		["lamppost",-13.5,-3.8,0],["lamppost",-5.5,3.8,0],["lamppost",1.5,-3.8,0],
-		["bench",-8.5,0,0],["bench",0.5,0.5,90],
+		["bench",-8.5,0,0],["bench",0.5,0.5,90],["duck",-6,0,0],
 		["pot",-14,3.8,0],["pot",-5.5,3.9,0],["umbrella",-1.5,-3.5,0],
 		["crate",6,2.5,20],["hydrant",7,-1,0],["mailbox",8,3.9,0],["lamppost",10,3.8,0],
 		["bench",11,0,0],["barrel",12,-2,0],["picnic_table",13.5,-1,90],
@@ -175,9 +176,30 @@ const LEVELS := [
 		["cooler",-8.5,-3.5,10],["cooler",0.5,-7.5,0],
 		["chair",-5,-5.5,160],["chair",4,-2,90],
 		["lamppost",-12,-8,0],["lamppost",4.5,-8,0],
-		["bench",-4,-8.2,0],
+		["bench",-4,-8.2,0],["duck",-6,-4,0],["duck",3,-5,0],
 		["crate",7,-7,20],["barrel",8,-3,0],["cooler",9.5,-6.5,0],["chair",11,-2,180],
 		["picnic_table",8.5,0,90],["tent",11.5,6.5,45],["boat",9,-5.5,90],
+	]},
+
+	{"name":"8 · Garden Spiral", "ground":Color(0.30,0.62,0.30), "stripe":Color(0.36,0.68,0.34),
+	 "zoneb":Color(0.85,0.75,0.55), "switch":Vector2(0,0), "plate":null, "birdhouse":false,
+	 "yard":Rect2(-13,-9,26,18), "start":Vector3(-11.5,0,7.5), "divider_x":8.0, "gate_z":6.0,
+	 "walls":[[-2,-6,16.0,0.9],[-9,0,0.9,11.0],[-2,5.5,13.0,0.9],[4,0.5,0.9,9.0],[-1,-2.5,9.0,0.9]],
+	 "wall_color":Color(0.18,0.42,0.18),
+	 "intro":"Spiral in to the target at the center, then out to the patio!",
+	 "layout":[
+		["apple",-11,5,0],["apple",-11.8,5.8,0],["apple",-5,7.8,0],["apple",5,7.8,0],
+		["duck",-8,7,0],["duck",2,-7.8,0],
+		["ball",-11,-2,0],["ball",-7,-7.8,0],
+		["pot",-11.5,0,0],["pot",-4,7.8,0],["pot",6,-7.8,0],
+		["bucket",-11,-5,0],["bucket",0,7.5,0],
+		["chair",-11,2.5,90],["chair",3,7.8,180],
+		["bench",-6,-7.8,0],["crate",-11,-7.5,15],
+		["bottle",-7,3,0],["mug",-6.5,3.2,0],
+		["cooler",-7.5,1,0],["barrel",5.5,3,0],
+		["umbrella",2.5,2.5,0],["campfire",-4,-0.5,0],
+		["crate",9.5,-6,20],["cooler",10,-2,0],["chair",11.5,2,180],
+		["picnic_table",10.5,-4,90],["tent",10.5,5.5,0],["barrel",11.5,0.5,0],["tree",11.5,-7.5,0],
 	]},
 ]
 var level_idx := 0
@@ -511,7 +533,7 @@ func _spawn_prop(type: String, pos: Vector3, rot_y: float) -> Dictionary:
 	mesh.position.y = -TYPES[type][2].y / 2.0
 	body.add_child(mesh)
 	add_child(body)
-	var p := {"body": body, "type": type, "state": "idle", "t": 0.0, "home_y": body.position.y}
+	var p := {"body": body, "type": type, "state": "idle", "t": 0.0, "home_y": body.position.y, "seed": randf() * 10.0}
 	body.set_meta("prop", p)
 	props.append(p)
 	return p
@@ -832,6 +854,14 @@ func _update_props(delta: float) -> void:
 					break
 	for p in props:
 		var body: RigidBody3D = p.body
+		if p.type == "duck" and p.state == "idle" and body.position.y > -0.2:
+			var away := body.position - hole_pos
+			away.y = 0
+			var flee := away.length() < 3.2
+			var dir := away.normalized() if flee else Vector3(sin(elapsed * 0.7 + p.seed), 0, cos(elapsed * 0.53 + p.seed))
+			body.linear_velocity.x = dir.x * (2.6 if flee else 1.1)
+			body.linear_velocity.z = dir.z * (2.6 if flee else 1.1)
+			body.rotation.y = atan2(-dir.z, dir.x)
 		match p.state:
 			"idle", "perched":
 				# pure physics: the ground has a real hole; corners tip in,
@@ -920,7 +950,7 @@ func _finish_eat(p: Dictionary) -> void:
 	p.body.position = Vector3(0, -50, 0)
 	stored.append(p)
 	eaten_count += 1
-	hole_target_r += TYPES[p.type][1] * 0.5
+	hole_target_r += TYPES[p.type][1] * 0.42  # Jordan mode: slower growth
 	if hint_stage == 0:
 		_set_hint("Aim with mouse / right stick / tap, then EJECT!")
 		hint_stage = 1
