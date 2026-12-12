@@ -858,17 +858,48 @@ func _update_props(delta: float) -> void:
 		if p.type == "duck" and p.state == "idle" and body.position.y > -0.2:
 			var away := body.position - hole_pos
 			away.y = 0
-			# caught: centered over a hole that fits it, it drops instead
-			# of skating across at full flee speed
 			var caught: bool = TYPES[p.type][0] <= hole_r and away.length() < hole_r * 0.75
-			var flee: bool = away.length() < 3.2 and not caught
-			var dir := away.normalized() if flee else Vector3(sin(elapsed * 0.7 + p.seed), 0, cos(elapsed * 0.53 + p.seed))
-			var spd := 0.0 if caught else (2.6 if flee else 1.1)
-			body.linear_velocity.x = dir.x * spd
-			body.linear_velocity.z = dir.z * spd
+			# hysteresis so flee/wander doesn't flip every frame
+			if away.length() < 3.0:
+				p.fleeing = true
+			elif away.length() > 3.8:
+				p.fleeing = false
+			var want_dir: Vector3
+			var spd := 0.0
+			if caught:
+				want_dir = Vector3.ZERO
+			elif p.get("fleeing", false):
+				want_dir = away.normalized()
+				spd = 2.4
+			else:
+				want_dir = Vector3(sin(elapsed * 0.35 + p.seed), 0, cos(elapsed * 0.27 + p.seed))
+				spd = 0.9
+			# steer smoothly toward the wanted heading instead of snapping
+			var cur := Vector3(body.linear_velocity.x, 0, body.linear_velocity.z)
+			var target := want_dir * spd
+			var steered := cur.lerp(target, minf(1.0, delta * 3.0))
+			body.linear_velocity.x = steered.x
+			body.linear_velocity.z = steered.z
 			if caught:
 				body.linear_velocity.y = minf(body.linear_velocity.y, -2.0)
-			body.rotation.y = atan2(-dir.z, dir.x)
+			if steered.length() > 0.25:
+				var want_yaw := atan2(-steered.z, steered.x)
+				body.rotation.y = lerp_angle(body.rotation.y, want_yaw, minf(1.0, delta * 4.0))
+			body.angular_velocity = Vector3.ZERO
+			# ducks respect fences and walls: clamp inside yard, push out of walls
+			var yd := yard()
+			body.position.x = clampf(body.position.x, yd.position.x + 0.5, yd.end.x - 0.5)
+			body.position.z = clampf(body.position.z, yd.position.y + 0.5, yd.end.y - 0.5)
+			for w in L().get("walls", []):
+				var hx: float = float(w[2]) / 2.0 + 0.45
+				var hz: float = float(w[3]) / 2.0 + 0.45
+				var ddx: float = body.position.x - float(w[0])
+				var ddz: float = body.position.z - float(w[1])
+				if absf(ddx) < hx and absf(ddz) < hz:
+					if hx - absf(ddx) < hz - absf(ddz):
+						body.position.x = float(w[0]) + signf(ddx if ddx != 0 else 1.0) * hx
+					else:
+						body.position.z = float(w[1]) + signf(ddz if ddz != 0 else 1.0) * hz
 		match p.state:
 			"idle", "perched":
 				# pure physics: the ground has a real hole; corners tip in,
