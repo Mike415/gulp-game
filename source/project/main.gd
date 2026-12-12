@@ -426,7 +426,7 @@ func _build_hole() -> void:
 	cm.radial_segments = 40
 	cm.material = _mat(Color(0.02, 0.02, 0.03), 1.0)
 	hole_disc.mesh = cm
-	hole_disc.position.y = 0.015  # bottom cap, not a lid over the opening
+	hole_disc.position.y = -0.45  # below ground: objects sink IN FRONT of the black, not under a lid
 	hole_disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hole_node.add_child(hole_disc)
 	# funnel interior so objects visibly sink deep before vanishing
@@ -482,7 +482,7 @@ func _apply_hole_transform() -> void:
 	hole_node.position = hole_pos
 	for gm in ground_mats:
 		gm.set_shader_parameter("hole_pos", hole_pos)
-		gm.set_shader_parameter("hole_r", 0.0)
+		gm.set_shader_parameter("hole_r", hole_r * 0.98)
 	hole_disc.scale = Vector3(hole_r, 1, hole_r)
 	var funnel := hole_node.get_node_or_null("funnel")
 	if funnel:
