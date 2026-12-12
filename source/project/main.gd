@@ -33,6 +33,12 @@ const TYPES := {
 	"cooler":  [0.55, 0.130, Vector3(1.00,0.85,0.65), 4.5],
 	"surfboard":[0.60,0.150, Vector3(0.65,2.15,0.25), 2.0],
 	"tent":    [1.25, 0.500, Vector3(2.30,1.65,2.25), 10.0],
+	"barrel":  [0.42, 0.090, Vector3(0.72,0.95,0.72), 3.0],
+	"mailbox": [0.42, 0.090, Vector3(0.70,0.90,0.40), 1.5],
+	"hydrant": [0.34, 0.070, Vector3(0.55,0.95,0.55), 2.5],
+	"campfire":[0.62, 0.160, Vector3(1.25,0.95,1.25), 3.0],
+	"boat":    [1.55, 0.600, Vector3(4.40,3.10,1.60), 18.0],
+	"lamppost":[0.50, 0.120, Vector3(0.45,3.35,0.45), 4.0],
 }
 
 # level layout: [type, x, z, rot_y_deg]
@@ -113,6 +119,66 @@ const LEVELS := [
 		["bench",5.2,-4.4,90],["picnic_table",6.4,3.4,0],["umbrella",5.6,6.0,0],
 		["tree",8.9,-5.4,0],["shed",8.2,5.2,-90],["car",6.8,-1.6,90],
 	]},
+
+	{"name":"5 · Campsite Loop", "ground":Color(0.22,0.45,0.22), "stripe":Color(0.26,0.50,0.25),
+	 "zoneb":Color(0.35,0.55,0.30), "switch":Vector2(11.5,-7.5), "plate":null, "birdhouse":false,
+	 "yard":Rect2(-13,-9,26,18), "start":Vector3(-11,0,7), "divider_x":6.0, "gate_z":0.0,
+	 "walls":[[0,0,10.0,7.0],[-9,-4,0.9,6.0],[9,5,6.0,0.9]], "wall_color":Color(0.25,0.55,0.75),
+	 "intro":"Around the lake! The target hides on the far shore.",
+	 "layout":[
+		["apple",-11.5,5.5,0],["apple",-10.8,6.2,0],["apple",-6,7.5,0],["apple",3,7.8,0],["apple",-11,-7.5,0],
+		["ball",-8,5,0],["ball",0,-7.8,0],["ball",-3,7,0],
+		["bucket",-11,2,0],["bucket",5,-7.5,0],["bucket",-6,-7.8,0],
+		["bottle",-9,7.8,0],["bottle",2,6.2,0],
+		["campfire",-8.5,-7,0],["campfire",4.5,7.5,0],
+		["cooler",-11.5,-3,15],["cooler",1,-6,0],
+		["chair",-7,4.2,160],["chair",-2,-7.5,90],["chair",5.5,4.5,180],
+		["barrel",-11,0.5,0],["barrel",-4,-8,0],
+		["umbrella",-6.5,5.8,0],["surfboard",3.5,-7.8,20],
+		["bench",0,8,0],["bench",-8,-8,90],
+		["tent",-10.5,7.8,30],
+		["crate",7.5,-7,20],["cooler",8,3,0],["chair",10,-4,180],["barrel",11,6,0],
+		["picnic_table",9.5,0.5,90],["tent",10.5,-7.5,-60],["tree",12,7.5,0],
+	]},
+	{"name":"6 · Main Street", "ground":Color(0.45,0.45,0.48), "stripe":Color(0.50,0.50,0.53),
+	 "zoneb":Color(0.55,0.52,0.48), "switch":Vector2(-15.5,-3.5), "plate":null, "birdhouse":false,
+	 "yard":Rect2(-17,-5,34,10), "start":Vector3(-15,0,2.5), "divider_x":4.0, "gate_z":0.0,
+	 "walls":[[-10,-3.8,7.0,2.0],[-1,3.8,7.0,2.0],[9,-3.8,7.0,2.0],[13,3.8,5.0,2.0]],
+	 "wall_color":Color(0.72,0.45,0.35),
+	 "intro":"Downtown! Shops, hydrants, lampposts — and traffic at the end.",
+	 "layout":[
+		["apple",-15.5,0.5,0],["apple",-14.8,1.2,0],["apple",-8,2.5,0],["apple",1,-2.5,0],
+		["mug",-13,-1,0],["mug",-5,3.5,0],["mug",2.5,1,0],
+		["hydrant",-12,3.8,0],["hydrant",-4,-3.8,0],["hydrant",2,-3.5,0],
+		["mailbox",-9,3.9,0],["mailbox",3.2,3.9,0],
+		["crate",-7,-2,15],["crate",-6.3,-2.1,-10],["crate",3,3,25],
+		["barrel",-11,-0.5,0],["barrel",-2,-1.5,0],
+		["lamppost",-13.5,-3.8,0],["lamppost",-5.5,3.8,0],["lamppost",1.5,-3.8,0],
+		["bench",-8.5,0,0],["bench",0.5,0.5,90],
+		["pot",-14,3.8,0],["pot",-5.5,3.9,0],["umbrella",-1.5,-3.5,0],
+		["crate",6,2.5,20],["hydrant",7,-1,0],["mailbox",8,3.9,0],["lamppost",10,3.8,0],
+		["bench",11,0,0],["barrel",12,-2,0],["picnic_table",13.5,-1,90],
+		["car",14.5,0.5,0],["car",8.5,-1.2,180],
+	]},
+	{"name":"7 · The Harbor", "ground":Color(0.62,0.55,0.42), "stripe":Color(0.68,0.60,0.47),
+	 "zoneb":Color(0.30,0.60,0.72), "switch":null, "plate":Vector2(-11,7), "birdhouse":false,
+	 "yard":Rect2(-13,-9,26,18), "start":Vector3(-11,0,-7), "divider_x":5.0, "gate_z":-4.0,
+	 "walls":[[-4,4.5,12.0,8.0],[8,4,8.0,0.9]], "wall_color":Color(0.30,0.60,0.72),
+	 "intro":"L-shaped dock. Heavy cargo on the plate opens the pier gate.",
+	 "layout":[
+		["apple",-11.5,-5.5,0],["apple",-10.8,-4.8,0],["apple",-6,-7.5,0],["apple",2,-7.8,0],
+		["ball",-8,-5,0],["ball",0,-5.5,0],
+		["bucket",-11,-2,0],["bucket",4,-7,0],["bucket",-3,-3,0],
+		["bottle",-9,-7.8,0],["bottle",3,-3.5,0],
+		["barrel",-11,0,0],["barrel",-10.2,0.2,0],["barrel",-2,-7.8,0],["barrel",1,-2,0],
+		["crate",-7,-2.5,15],["crate",-6.3,-2.6,-10],["crate",2.5,-6,25],
+		["cooler",-8.5,-3.5,10],["cooler",0.5,-7.5,0],
+		["chair",-5,-5.5,160],["chair",4,-2,90],
+		["lamppost",-12,-8,0],["lamppost",4.5,-8,0],
+		["bench",-4,-8.2,0],
+		["crate",7,-7,20],["barrel",8,-3,0],["cooler",9.5,-6.5,0],["chair",11,-2,180],
+		["picnic_table",8.5,0,90],["tent",11.5,6.5,45],["boat",9,-5.5,90],
+	]},
 ]
 var level_idx := 0
 var plate_node: MeshInstance3D
@@ -161,6 +227,8 @@ func _ready() -> void:
 	var li := args0.find("--level")
 	if li >= 0 and li + 1 < args0.size():
 		level_idx = clampi(int(args0[li + 1]) - 1, 0, LEVELS.size() - 1)
+	hole_pos = L().get("start", Vector3(-5, 0, 0))
+	aim_target = hole_pos + Vector3(4, 0, 0)
 	_build_environment()
 	_build_yard()
 	_build_hole()
@@ -241,7 +309,7 @@ func _build_environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)
 	sun.light_energy = 1.15
-	sun.shadow_enabled = false  # Xbox Edge WebGL context dies with shadow maps
+	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 60.0
 	add_child(sun)
 	camera = Camera3D.new()
@@ -249,14 +317,20 @@ func _build_environment() -> void:
 	add_child(camera)
 	_update_camera(1.0)
 
+func yard() -> Rect2:
+	return L().get("yard", YARD)
+
 func _build_yard() -> void:
-	# ground: lawn + patio slab in zone B + dirt patch
-	_box(self, Vector3(0, -0.26, 0), Vector3(23, 0.5, 17), L().ground, false, true)
-	_box(self, Vector3(6.6, -0.005, 0.6), Vector3(7.4, 0.03, 12.6), L().zoneb, false, true)
-	_box(self, Vector3(-6.2, -0.005, -2.65), Vector3(2.6, 0.03, 2.2), Color(0.55, 0.42, 0.28), false, true)
+	var yd := yard()
+	var cx := yd.position.x + yd.size.x / 2.0
+	var cz := yd.position.y + yd.size.y / 2.0
+	_box(self, Vector3(cx, -0.26, cz), Vector3(yd.size.x + 3, 0.5, yd.size.y + 3), L().ground, false, true)
+	var dx0: float = L().get("divider_x", DIVIDER_X)
+	_box(self, Vector3((dx0 + yd.end.x) / 2.0, -0.005, cz), Vector3(yd.end.x - dx0, 0.03, yd.size.y - 1.4), L().zoneb, false, true)
 	# checker mow stripes
-	for i in range(6):
-		_box(self, Vector3(-8.75 + i * 3.5, -0.008, 0), Vector3(1.75, 0.02, 14.4), L().stripe, false, true)
+	var stripes := int(yd.size.x / 3.5)
+	for i in range(stripes):
+		_box(self, Vector3(yd.position.x + 1.25 + i * 3.5, -0.008, cz), Vector3(1.75, 0.02, yd.size.y + 0.4), L().stripe, false, true)
 	# ground collision: 4 slabs + 4 corner fillers that track the hole,
 	# leaving a real opening props can tip, bridge and fall into
 	for i in range(8):
@@ -276,19 +350,22 @@ func _build_yard() -> void:
 		f.position = Vector3(x, 0, z)
 		f.rotation.y = rot
 		add_child(f)
-	for i in range(10):
-		var x := -9.0 + i * 2.0
-		place.call(x, -7.0, 0.0)
-		place.call(x, 7.0, 0.0)
-	for i in range(7):
-		var z := -6.0 + i * 2.0
-		place.call(-10.0, z, PI / 2)
-		place.call(10.0, z, PI / 2)
+	var yd2 := yard()
+	var nx := int(yd2.size.x / 2.0)
+	for i in range(nx):
+		var x := yd2.position.x + 1.0 + i * 2.0
+		place.call(x, yd2.position.y, 0.0)
+		place.call(x, yd2.end.y, 0.0)
+	var nz := int(yd2.size.y / 2.0)
+	for i in range(nz):
+		var z := yd2.position.y + 1.0 + i * 2.0
+		place.call(yd2.position.x, z, PI / 2)
+		place.call(yd2.end.x, z, PI / 2)
 	# divider with gate gap (position varies per level)
 	var dx: float = L().get("divider_x", DIVIDER_X)
 	var gz: float = L().get("gate_z", 0.0)
-	for i in range(7):
-		var z := -6.0 + i * 2.0
+	for i in range(int(yard().size.y / 2.0)):
+		var z := yard().position.y + 1.0 + i * 2.0
 		if absf(z - gz) > 1.6:
 			place.call(dx, z, PI / 2)
 	place.call(dx, gz - 1.55, PI / 2)
@@ -721,8 +798,8 @@ func _move_hole(delta: float) -> void:
 	hole_pos += vel * delta
 	# yard bounds (shrink as hole grows)
 	var m := hole_r * 0.55
-	hole_pos.x = clampf(hole_pos.x, YARD.position.x + m, YARD.end.x - m)
-	hole_pos.z = clampf(hole_pos.z, YARD.position.y + m, YARD.end.y - m)
+	hole_pos.x = clampf(hole_pos.x, yard().position.x + m, yard().end.x - m)
+	hole_pos.z = clampf(hole_pos.z, yard().position.y + m, yard().end.y - m)
 	# divider fence / gate
 	var dx2: float = L().get("divider_x", DIVIDER_X)
 	var gz2: float = L().get("gate_z", 0.0)
@@ -919,7 +996,7 @@ func _update_hud() -> void:
 		_set_hint(L().intro)
 
 func _update_camera(delta: float) -> void:
-	var target := hole_pos * 0.38
+	var target := hole_pos * (0.38 if yard().size.x <= 21 else 0.72)
 	var want := target + Vector3(0, 16.5, 11.5)
 	if delta >= 1.0:
 		camera.position = want
