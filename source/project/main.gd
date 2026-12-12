@@ -241,7 +241,7 @@ func _build_environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)
 	sun.light_energy = 1.15
-	sun.shadow_enabled = true
+	sun.shadow_enabled = false  # Xbox Edge WebGL context dies with shadow maps
 	sun.directional_shadow_max_distance = 60.0
 	add_child(sun)
 	camera = Camera3D.new()
