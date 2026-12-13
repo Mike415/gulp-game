@@ -49,10 +49,10 @@ def surfboard():
     sphere("stripe",(0,0.04,1.05),0.5,TEAL,scale=(0.30,0.06,2.05))
     export("surfboard")
 def tent():
-    box("left",(-0.75,0,0.75),(1.7,2.2,0.08),ORANGE,rot=(0,0.72,0))
-    box("right",(0.75,0,0.75),(1.7,2.2,0.08),ORANGE,rot=(0,-0.72,0))
+    box("left",(-0.75,0,0.62),(1.7,2.2,0.08),ORANGE,rot=(0,-0.72,0))
+    box("right",(0.75,0,0.62),(1.7,2.2,0.08),ORANGE,rot=(0,0.72,0))
     box("door",(0,1.05,0.55),(0.8,0.05,1.1),BROWN)
-    cyl("pole",(0,0,1.55),0.04,2.3,GREY,rot=(math.radians(90),0,0))
+    cyl("pole",(0,0,1.22),0.04,2.3,GREY,rot=(math.radians(90),0,0))
     export("tent")
 clear()
 for fn in (mug,bottle,toaster,melon,fridge,bucket,umbrella,cooler,surfboard,tent):

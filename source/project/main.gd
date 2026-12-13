@@ -1,5 +1,5 @@
 extends Node3D
-## GULP! — puzzly hole prototype. Eat small -> grow -> catapult snacks to solve.
+## GULP! - puzzly hole prototype. Eat small -> grow -> catapult snacks to solve.
 ## All geometry: Blender-built GLB props in res://assets. Scene built in code.
 
 const YARD := Rect2(-10, -7, 20, 14)        # x,z bounds of play area
@@ -45,11 +45,11 @@ const TYPES := {
 const BIRDHOUSE_POS := Vector3(0.8, 0, -4.6)   # on a pole, knock it down!
 
 
-# Footprints: each level is a union of rectangles — no more square yards.
-# shape = play area, surround = the world beyond the edge (pond, bay, void…)
+# Footprints: each level is a union of rectangles - no more square yards.
+# shape = play area, surround = the world beyond the edge (pond, bay, void...)
 # divider = [x, z_min, z_max, gate_z] fence segment with a locked gate
 const LEVELS := [
-	{"name":"1 · Backyard", "sub":"An L-shaped yard with a pond notch",
+	{"name":"1 - Backyard", "sub":"An L-shaped yard with a pond notch",
 	 "shape":[Rect2(-10,-7,13,14), Rect2(3,-7,7,8)],
 	 "ground":Color(0.16,0.42,0.12), "stripe":Color(0.20,0.48,0.14), "zoneb":Color(0.62,0.52,0.40),
 	 "surround":Color(0.25,0.55,0.65), "sky":Color(0.55,0.78,0.92), "edge":Color(0.45,0.32,0.18),
@@ -71,14 +71,14 @@ const LEVELS := [
 		["bench",5.2,-5.6,90],["picnic_table",7.6,-0.6,0],
 		["tree",9.2,-6.0,0],["shed",8.6,-3.4,-90],["car",6.2,-4.6,90],
 	]},
-	{"name":"2 · Kitchen Pantry", "sub":"A T-shaped kitchen, fridges in the alcove",
+	{"name":"2 - Kitchen Pantry", "sub":"A T-shaped kitchen, fridges in the alcove",
 	 "shape":[Rect2(-10,-4,20,8), Rect2(-3,4,9,4), Rect2(3,-8,7,4)],
 	 "ground":Color(0.82,0.74,0.62), "stripe":Color(0.88,0.80,0.68), "zoneb":Color(0.62,0.50,0.40),
 	 "surround":Color(0.38,0.30,0.24), "sky":Color(0.92,0.85,0.72), "edge":Color(0.55,0.42,0.30),
 	 "switch":Vector2(-9.2,3.2), "plate":null, "birdhouse":false,
 	 "divider":[3.0,-4.0,4.0,0.0], "walls":[[-5.5,-1.8,6.0,0.9],[-5.5,2.2,6.0,0.9],[0.5,5.8,0.9,3.4]],
 	 "wall_color":Color(0.55,0.42,0.30), "par":[170,4],
-	 "intro":"Breakfast first. The pantry gate target hides in the corner…",
+	 "intro":"Breakfast first. The pantry gate target hides in the corner...",
 	 "layout":[
 		["mug",-8.6,2.8,0],["mug",-8.0,3.4,40],["mug",-2.0,6.8,0],["mug",4.6,6.6,0],["mug",-1.8,3.2,0],
 		["apple",-7.2,2.6,0],["apple",-2.4,-3.2,0],["apple",1.2,-2.0,0],["apple",2.8,7.0,0],
@@ -93,7 +93,7 @@ const LEVELS := [
 		["bench",8.6,0.4,90],["picnic_table",7.2,2.4,0],
 		["fridge",8.8,-6.6,-90],["fridge",5.2,-6.8,180],
 	]},
-	{"name":"3 · Beach Day", "sub":"A crescent cove around the bay",
+	{"name":"3 - Beach Day", "sub":"A crescent cove around the bay",
 	 "shape":[Rect2(-11,-7,22,5), Rect2(-11,-2,6,9), Rect2(5,-2,6,9)],
 	 "ground":Color(0.90,0.80,0.55), "stripe":Color(0.94,0.85,0.62), "zoneb":Color(0.85,0.74,0.50),
 	 "surround":Color(0.20,0.62,0.78), "sky":Color(0.60,0.85,0.95), "edge":Color(0.62,0.48,0.32),
@@ -114,7 +114,7 @@ const LEVELS := [
 		["chair",9.4,0.6,180],["umbrella",6.4,6.0,0],["surfboard",10.0,3.4,-15],
 		["picnic_table",8.0,0.8,0],["tent",8.6,-5.2,90],["tent",8.2,5.4,-90],
 	]},
-	{"name":"4 · Farmers Market", "sub":"A plus-shaped market square",
+	{"name":"4 - Farmers Market", "sub":"A plus-shaped market square",
 	 "shape":[Rect2(-11,-4,22,8), Rect2(-4,-8,8,16)],
 	 "ground":Color(0.35,0.55,0.25), "stripe":Color(0.40,0.60,0.28), "zoneb":Color(0.70,0.58,0.42),
 	 "surround":Color(0.28,0.48,0.30), "sky":Color(0.58,0.80,0.90), "edge":Color(0.75,0.35,0.25),
@@ -134,7 +134,7 @@ const LEVELS := [
 		["bench",7.4,3.0,90],["picnic_table",8.6,0.4,0],["umbrella",9.8,3.0,0],
 		["tree",10.2,-3.2,0],["shed",9.6,2.8,-90],["car",7.6,-1.8,90],
 	]},
-	{"name":"5 · Campsite Loop", "sub":"A ring trail around the lake",
+	{"name":"5 - Campsite Loop", "sub":"A ring trail around the lake",
 	 "shape":[Rect2(-13,-9,26,5), Rect2(-13,4,26,5), Rect2(-13,-4,6,8), Rect2(7,-4,6,8)],
 	 "ground":Color(0.22,0.45,0.22), "stripe":Color(0.26,0.50,0.25), "zoneb":Color(0.35,0.55,0.30),
 	 "surround":Color(0.22,0.58,0.72), "sky":Color(0.62,0.82,0.88), "edge":Color(0.40,0.28,0.16),
@@ -157,7 +157,7 @@ const LEVELS := [
 		["crate",8.2,6.8,20],["cooler",9,4.8,0],["chair",11,7.6,180],["barrel",12,5,0],
 		["picnic_table",10,0.5,90],["tent",10.5,-6.8,-60],["tree",12,-7.8,0],
 	]},
-	{"name":"6 · Main Street", "sub":"A corridor with plaza bulges",
+	{"name":"6 - Main Street", "sub":"A corridor with plaza bulges",
 	 "shape":[Rect2(-17,-3,34,6), Rect2(-14,-6,8,3), Rect2(-2,3,9,3), Rect2(8,-6,8,3)],
 	 "ground":Color(0.45,0.45,0.48), "stripe":Color(0.50,0.50,0.53), "zoneb":Color(0.55,0.52,0.48),
 	 "surround":Color(0.32,0.34,0.38), "sky":Color(0.70,0.78,0.88), "edge":Color(0.72,0.45,0.35),
@@ -165,7 +165,7 @@ const LEVELS := [
 	 "start":Vector3(-15,0,1.5), "divider":[4.0,-3.0,6.0,0.0],
 	 "walls":[[-10,-4.6,6.0,1.6],[2.5,4.6,6.0,1.6],[12,-4.6,6.0,1.6]],
 	 "wall_color":Color(0.72,0.45,0.35), "par":[200,4],
-	 "intro":"Downtown! Shops, hydrants, lampposts — and traffic at the end.",
+	 "intro":"Downtown! Shops, hydrants, lampposts - and traffic at the end.",
 	 "layout":[
 		["apple",-15.5,0.5,0],["apple",-14.8,1.2,0],["apple",-8,1.8,0],["apple",1,-1.8,0],
 		["mug",-13,-1,0],["mug",-5,2.2,0],["mug",2.5,1,0],["mug",0,5.2,0],
@@ -180,7 +180,7 @@ const LEVELS := [
 		["bench",11,0.4,0],["barrel",12,-1.6,0],["picnic_table",14.5,0.8,90],
 		["car",15.2,-1.2,0],["car",6.8,-1.5,180],
 	]},
-	{"name":"7 · The Harbor", "sub":"Islands and bridges over the water",
+	{"name":"7 - The Harbor", "sub":"Islands and bridges over the water",
 	 "shape":[Rect2(-13,-8,11,10), Rect2(-2,-4,5,3), Rect2(3,-8,10,8), Rect2(6,0,3,4), Rect2(3,4,10,5)],
 	 "ground":Color(0.62,0.55,0.42), "stripe":Color(0.68,0.60,0.47), "zoneb":Color(0.72,0.58,0.40),
 	 "surround":Color(0.16,0.50,0.68), "sky":Color(0.58,0.80,0.90), "edge":Color(0.45,0.32,0.20),
@@ -203,7 +203,7 @@ const LEVELS := [
 		["picnic_table",9.5,-4.5,90],["tent",11,6.8,45],["boat",7.5,6.2,90],
 		["crate",4.4,7.6,15],["barrel",11.8,4.8,0],
 	]},
-	{"name":"8 · Garden Spiral", "sub":"Spiral in to the target, then feast",
+	{"name":"8 - Garden Spiral", "sub":"Spiral in to the target, then feast",
 	 "shape":[Rect2(-13,5,26,4), Rect2(-13,-9,4,14), Rect2(-13,-9,22,4), Rect2(5,-9,4,13),
 		Rect2(-6,1,15,4), Rect2(-6,-5,4,6), Rect2(-6,-5,9,4), Rect2(9,1,4,8)],
 	 "ground":Color(0.24,0.55,0.24), "stripe":Color(0.29,0.60,0.28), "zoneb":Color(0.85,0.75,0.55),
@@ -211,7 +211,7 @@ const LEVELS := [
 	 "switch":Vector2(-1.5,-3.0), "plate":null, "birdhouse":false,
 	 "start":Vector3(-11.5,0,7), "divider":[9.0,1.0,9.0,5.0], "walls":[],
 	 "wall_color":Color(0.18,0.42,0.18), "par":[240,4],
-	 "intro":"Spiral in to the target at the center — it opens the patio gate!",
+	 "intro":"Spiral in to the target at the center - it opens the patio gate!",
 	 "layout":[
 		["apple",-11,6.2,0],["apple",-11.8,7.2,0],["apple",-5,7.4,0],["apple",5,7.4,0],
 		["duck",-8,7,0],["duck",-11,-6,0],
@@ -342,10 +342,13 @@ uniform float hole_r;
 uniform int pattern;
 uniform float surround_flag;
 varying vec3 wp;
+varying vec3 wn;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
 void fragment() {
-	if (surround_flag < 0.5 && distance(wp.xz, hole_pos.xz) < hole_r) discard;
+	// only up-facing island ground gets the hole cut - skirt sides and
+	// everything outside the footprint stay intact
+	if (surround_flag < 0.5 && wn.y > 0.5 && distance(wp.xz, hole_pos.xz) < hole_r) discard;
 	vec3 col = albedo.rgb;
 	vec2 g = wp.xz;
 	float n = hash(floor(g * 7.0));
@@ -381,8 +384,8 @@ void fragment() {
 		float joint = fract(g.x * 0.34 + hash(vec2(board, 1.3)));
 		if (joint < 0.02) col *= 0.70;
 	}
-	// soft darkening right at the hole rim sells the depth
-	if (surround_flag < 0.5) {
+	// soft darkening right at the hole rim sells the depth (top faces only)
+	if (surround_flag < 0.5 && wn.y > 0.5) {
 		float d = distance(wp.xz, hole_pos.xz);
 		col *= mix(0.55, 1.0, smoothstep(hole_r, hole_r + 0.55, d));
 	}
@@ -491,7 +494,7 @@ func _build_yard() -> void:
 	var cx := yd.position.x + yd.size.x / 2.0
 	var cz := yd.position.y + yd.size.y / 2.0
 	# the world beyond the edge: pond / bay / harbor water / dark floor
-	_box(self, Vector3(cx, -0.85, cz), Vector3(90, 0.5, 70), L().surround, false, true, 5, true)
+	_box(self, Vector3(cx, -0.85, cz), Vector3(90, 0.5, 70), L().surround, false, true, 5 if level_idx in [0, 2, 4, 6] else 0, true)
 	# footprint ground: one slab per shape rect, with a darker skirt so the
 	# level reads as a raised diorama island, whatever its outline
 	for q in L().shape:
@@ -526,10 +529,43 @@ func _build_yard() -> void:
 	_build_divider()
 	# interior walls: counters / piers / stalls / hedges
 	var wall_h: float = L().get("wall_h", 1.1)
+	var stall_i := 0
 	for w in L().get("walls", []):
 		_box(self, Vector3(w[0], wall_h / 2.0, w[1]), Vector3(w[2], wall_h, w[3]), L().get("wall_color", Color(0.5,0.4,0.3)))
 		_box(self, Vector3(w[0], wall_h + 0.05, w[1]), Vector3(w[2] + 0.15, 0.1, w[3] + 0.15), L().get("wall_color", Color(0.5,0.4,0.3)).lightened(0.18))
 		_static_box(Vector3(w[0], 0.55, w[1]), Vector3(w[2], 1.1, w[3]))
+		if level_idx == 3:
+			# market stall dressing: striped canopy on posts + produce crates
+			var canopy_cols := [Color(0.85, 0.25, 0.20), Color(0.15, 0.55, 0.50), Color(0.95, 0.60, 0.15)]
+			var cc: Color = canopy_cols[stall_i % canopy_cols.size()]
+			var horiz: bool = w[2] >= w[3]
+			var length: float = maxf(w[2], w[3])
+			var nseg := int(length / 0.85)
+			for i in range(nseg):
+				var t := -length / 2.0 + (i + 0.5) * (length / nseg)
+				var seg_col := cc if i % 2 == 0 else Color(0.96, 0.93, 0.85)
+				var pos := Vector3(w[0] + t, wall_h + 0.85, w[1]) if horiz else Vector3(w[0], wall_h + 0.85, w[1] + t)
+				var seg := _box(self, pos, Vector3(length / nseg + 0.02, 0.07, w[3] + 0.7) if horiz else Vector3(w[2] + 0.7, 0.07, length / nseg + 0.02), seg_col)
+				seg.rotation.x = 0.10 if horiz else 0.0
+				seg.rotation.z = 0.0 if horiz else 0.10
+			for sx in [-1.0, 1.0]:
+				for sz in [-1.0, 1.0]:
+					_box(self, Vector3(w[0] + sx * (w[2] / 2.0 - 0.08), wall_h + 0.42, w[1] + sz * (w[3] / 2.0 + 0.22)), Vector3(0.09, 0.85, 0.09), Color(0.42, 0.28, 0.16))
+			var produce := [Color(0.85, 0.20, 0.15), Color(0.95, 0.55, 0.10), Color(0.30, 0.65, 0.25), Color(0.95, 0.80, 0.20)]
+			for i in range(4):
+				var t2 := -length / 2.0 + (i + 0.5) * (length / 4.0)
+				var cpos := Vector3(w[0] + t2, wall_h + 0.22, w[1]) if horiz else Vector3(w[0], wall_h + 0.22, w[1] + t2)
+				_box(self, cpos, Vector3(0.72, 0.26, 0.62) if horiz else Vector3(0.62, 0.26, 0.72), Color(0.62, 0.42, 0.22))
+				for j in range(3):
+					var sm2 := MeshInstance3D.new()
+					var sph := SphereMesh.new()
+					sph.radius = 0.13
+					sph.height = 0.26
+					sph.material = _mat(produce[(stall_i + i + j) % produce.size()])
+					sm2.mesh = sph
+					sm2.position = cpos + Vector3((j - 1) * 0.2, 0.20, 0.0)
+					add_child(sm2)
+		stall_i += 1
 	_build_decor()
 
 func _build_boundary() -> void:
@@ -603,7 +639,7 @@ func _build_decor() -> void:
 	var drng := RandomNumberGenerator.new()
 	drng.seed = 1234 + level_idx * 777
 	var yd := yard()
-	# (no ground scatter: pebbles/tufts read as edible props — texture only)
+	# (no ground scatter: pebbles/tufts read as edible props - texture only)
 	# backdrop trees / bushes beyond the edge + drifting clouds
 	for i in range(14):
 		var ang := drng.randf() * TAU
@@ -884,6 +920,48 @@ func _style_btn(b: Button, bg: Color) -> void:
 	b.add_theme_color_override("font_color", Color.WHITE)
 	b.add_theme_color_override("font_hover_color", Color.WHITE)
 
+
+func _icon_tex(kind: String, count := 1) -> ImageTexture:
+	# Drawn icons: the web font lacks star/music/reset glyphs (tofu boxes)
+	var w := 54 if kind == "stars" else 36
+	var img := Image.create(w, 36, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var gold := Color(1.0, 0.80, 0.25)
+	var white := Color.WHITE
+	for y in range(36):
+		for x in range(w):
+			var on := false
+			var col := white
+			if kind == "stars":
+				for i in range(count):
+					var cx := 9.0 + i * 18.0
+					var dx := absf(x - cx)
+					var dy := y - 18.0
+					# 5-point star approx: diamond + side points
+					if (dx < 3.0 and dy > -11.0 and dy < 9.0) or (absf(dy + 2.0) < 3.0 and dx < 11.0) or (dy > 2.0 and dy < 11.0 and absf(dx - (dy - 2.0) * 0.7) < 3.0):
+						on = true
+						col = gold
+			elif kind == "music" or kind == "music_off":
+				# eighth note: head ellipse + stem + flag
+				var hx := (x - 13.0) / 7.0
+				var hy := (y - 27.0) / 5.0
+				if hx * hx + hy * hy < 1.0: on = true
+				if x >= 18 and x <= 21 and y >= 6 and y <= 27: on = true
+				if y >= 6 and y <= 12 and x >= 21 and x <= 21 + (12 - y): on = true
+				if kind == "music_off" and absf(x + y - 36.0) < 2.2: on = true; col = Color(1.0, 0.45, 0.35)
+			elif kind == "reset":
+				var dx2 := x - 18.0
+				var dy2 := y - 18.0
+				var r := sqrt(dx2 * dx2 + dy2 * dy2)
+				if r > 9.0 and r < 13.0 and not (dx2 > 2.0 and dy2 < -2.0): on = true
+				if x >= 22 and x <= 31 and y >= 3 and y <= 12 and (x - 22) + (y - 3) < 11: on = true
+			elif kind == "eject":
+				if x >= 15 and x <= 21 and y >= 14 and y <= 32: on = true
+				if y >= 4 and y < 16 and absf(x - 18.0) < (y - 3) * 0.85: on = true
+			if on:
+				img.set_pixel(x, y, col)
+	return ImageTexture.create_from_image(img)
+
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -920,7 +998,11 @@ func _build_hud() -> void:
 	for i in range(LEVELS.size()):
 		var lb := Button.new()
 		var st: int = int(saved_stars.get(i, 0))
-		lb.text = str(i + 1) + ("★".repeat(st) if st > 0 else "")
+		lb.text = str(i + 1)
+		if st > 0:
+			lb.icon = _icon_tex("stars", st)
+			lb.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			lb.add_theme_constant_override("icon_max_width", 40)
 		lb.tooltip_text = LEVELS[i].name
 		lb.add_theme_font_size_override("font_size", 14)
 		_style_btn(lb, Color(0.95, 0.55, 0.15) if i == level_idx else Color(0.25, 0.32, 0.42, 0.9))
@@ -958,33 +1040,48 @@ func _build_hud() -> void:
 	var spacer := Control.new()
 	top.add_child(spacer)
 	music_btn = Button.new()
-	music_btn.text = "♪✕" if music_muted else "♪"
+	music_btn.icon = _icon_tex("music_off" if music_muted else "music")
 	music_btn.tooltip_text = "Background music (M)"
 	music_btn.add_theme_font_size_override("font_size", 20)
 	_style_btn(music_btn, Color(0.25, 0.32, 0.42, 0.9))
 	music_btn.pressed.connect(_toggle_music)
 	top.add_child(music_btn)
 	var reset := Button.new()
-	reset.text = "↺"
+	reset.icon = _icon_tex("reset")
 	reset.add_theme_font_size_override("font_size", 20)
 	reset.tooltip_text = "Reset level (R)"
 	_style_btn(reset, Color(0.25, 0.32, 0.42, 0.9))
 	reset.pressed.connect(func() -> void: get_tree().reload_current_scene())
 	top.add_child(reset)
+	var hint_pill := PanelContainer.new()
+	hint_pill.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	hint_pill.offset_left = -400
+	hint_pill.offset_right = 400
+	hint_pill.offset_top = -78
+	hint_pill.offset_bottom = -22
+	hint_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hint_sb := StyleBoxFlat.new()
+	hint_sb.bg_color = Color(0.08, 0.10, 0.14, 0.62)
+	hint_sb.corner_radius_top_left = 26
+	hint_sb.corner_radius_top_right = 26
+	hint_sb.corner_radius_bottom_left = 26
+	hint_sb.corner_radius_bottom_right = 26
+	hint_sb.content_margin_left = 24
+	hint_sb.content_margin_right = 24
+	hint_sb.content_margin_top = 8
+	hint_sb.content_margin_bottom = 8
+	hint_pill.add_theme_stylebox_override("panel", hint_sb)
+	layer.add_child(hint_pill)
 	hud_hint = Label.new()
-	hud_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	hud_hint.offset_left = -560
-	hud_hint.offset_right = 560
-	hud_hint.offset_top = -66
 	hud_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hud_hint.add_theme_font_size_override("font_size", 27)
+	hud_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hud_hint.add_theme_font_size_override("font_size", 25)
 	hud_hint.add_theme_color_override("font_color", Color.WHITE)
-	hud_hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
-	hud_hint.add_theme_constant_override("shadow_offset_x", 2)
-	hud_hint.add_theme_constant_override("shadow_offset_y", 2)
-	layer.add_child(hud_hint)
+	hint_pill.add_child(hud_hint)
 	var eject := Button.new()
-	eject.text = "EJECT ⤴"
+	eject.text = "EJECT"
+	eject.icon = _icon_tex("eject")
+	eject.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	eject.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	eject.offset_left = -230
 	eject.offset_right = -24
@@ -1051,7 +1148,7 @@ func _build_hud() -> void:
 	vb.add_child(win_label)
 	if level_idx < LEVELS.size() - 1:
 		var nxt := Button.new()
-		nxt.text = "Next level ▸"
+		nxt.text = "Next level >"
 		nxt.add_theme_font_size_override("font_size", 34)
 		_style_btn(nxt, Color(0.20, 0.65, 0.30))
 		nxt.pressed.connect(func() -> void:
@@ -1089,7 +1186,7 @@ func _start_music() -> void:
 func _toggle_music() -> void:
 	music_muted = not music_muted
 	if music_btn:
-		music_btn.text = "♪✕" if music_muted else "♪"
+		music_btn.icon = _icon_tex("music_off" if music_muted else "music")
 	if music_muted:
 		music_player.stop()
 		music_started = false
@@ -1262,7 +1359,7 @@ func _move_hole(delta: float) -> void:
 			if not gate_open or absf(hole_pos.z - gz2) > GATE_HALF - minf(m, 0.45) * 0.35:
 				hole_pos.x = dx2 + signf(prev.x - dx2) * 0.01
 				if not gate_open and hint_stage < 3:
-					_set_hint("Gate's locked — catapult a snack at the target!" if L().switch != null else "Gate's locked — something heavy on the red plate!")
+					_set_hint("Gate's locked - catapult a snack at the target!" if L().switch != null else "Gate's locked - something heavy on the red plate!")
 					hint_stage = 3
 	# interior walls block the hole (circle vs box push-out)
 	for w in L().get("walls", []):
@@ -1282,7 +1379,7 @@ func _update_props(delta: float) -> void:
 			if p.state in ["idle", "projectile"] and TYPES[p.type][3] >= 4.0:
 				var bp: Vector3 = p.body.position
 				if Vector2(bp.x - L().plate.x, bp.z - L().plate.y).length() < 0.9 and bp.y < 1.2:
-					_open_gate("The plate sinks… pier gate open!")
+					_open_gate("The plate sinks... pier gate open!")
 					break
 	for p in props:
 		var body: RigidBody3D = p.body
@@ -1380,7 +1477,7 @@ func _update_props(delta: float) -> void:
 					body.apply_central_force(Vector3(0, -body.mass * 26.0, 0))
 				elif body.position.y < p.home_y + 0.05 and Vector2(body.position.x - hole_pos.x, body.position.z - hole_pos.z).length() < hole_r + maxf(TYPES[p.type][2].x, TYPES[p.type][2].z) * 0.5:
 					# edge tipping: hole edge under part of the prop (a table
-					# leg, a ball's curve) — that side loses support and drops
+					# leg, a ball's curve) - that side loses support and drops
 					var to_hole := hole_pos - body.position
 					to_hole.y = 0
 					var d := to_hole.length()
@@ -1396,7 +1493,7 @@ func _update_props(delta: float) -> void:
 				elif body.position.y < p.home_y - 0.12 and Vector2(body.position.x - hole_pos.x, body.position.z - hole_pos.z).length() < hole_r * 0.9:
 					# actually sunk into the opening (center below ground and
 					# over the hole): throat funnel finishes the job. Distance
-					# check matters — a tipped-over object also sits low, and
+					# check matters - a tipped-over object also sits low, and
 					# without it the funnel drags things across the yard.
 					var dir := (hole_pos - body.position)
 					dir.y = 0
@@ -1406,7 +1503,7 @@ func _update_props(delta: float) -> void:
 				p.t += delta
 				var k := clampf(p.t / 0.8, 0.0, 1.0)
 				var y := lerpf(p.sink_y, -3.1, k * k)
-				# keep the offset it fell in with — no snap to center;
+				# keep the offset it fell in with - no snap to center;
 				# it rides with the hole so the ground mask can't cover it
 				body.position = Vector3(hole_pos.x + p.sink_off.x, y, hole_pos.z + p.sink_off.y)
 				body.rotation.x += delta * 1.6
@@ -1492,12 +1589,12 @@ func _finish_eat(p: Dictionary) -> void:
 		_set_hint("Aim with mouse / right stick / tap, then EJECT!")
 		hint_stage = 1
 	elif not gate_open and hint_stage < 2 and eaten_count >= 6:
-		_set_hint("That target in the corner looks hittable…" if L().switch != null else "Heavy snack + red plate = open gate.")
+		_set_hint("That target in the corner looks hittable..." if L().switch != null else "Heavy snack + red plate = open gate.")
 		hint_stage = 2
 	_update_hud()
 	var left := props.size() - eaten_count
 	if left == 3:
-		_set_hint("Almost there — 3 to go. The big stuff needs a big hole!")
+		_set_hint("Almost there - 3 to go. The big stuff needs a big hole!")
 	elif left == 1:
 		_set_hint("One left! Get your center right under it.")
 	if props.all(func(q): return q.state == "stored"):
@@ -1553,7 +1650,7 @@ func _eject() -> void:
 	if won:
 		return
 	if stored.is_empty():
-		_set_hint("Belly's empty — eat something first, then catapult it!")
+		_set_hint("Belly's empty - eat something first, then catapult it!")
 		_play("pop", 0.5)
 		return
 	var p: Dictionary = stored.pop_back()
@@ -1583,7 +1680,7 @@ func _on_switch_body(body: Node3D) -> void:
 		return
 	var p: Dictionary = body.get_meta("prop")
 	if p.state == "projectile":
-		_open_gate("Gate open! The big stuff awaits…")
+		_open_gate("Gate open! The big stuff awaits...")
 		var tw2 := create_tween()
 		tw2.tween_property(switch_node, "scale", Vector3(1.25, 1.25, 1.25), 0.15)
 		tw2.tween_property(switch_node, "scale", Vector3.ONE, 0.3)
@@ -1599,8 +1696,8 @@ func _win() -> void:
 	_save_stars(stars)
 	for i in range(4):
 		_burst(hole_pos + Vector3(rng.randf_range(-2.5, 2.5), 1.5 + i * 0.4, rng.randf_range(-2.5, 2.5)), 36, 4.2)
-	win_label.text = "LEVEL CLEARED!\n%s\n%s\nTime %d:%02d (par %d:%02d) · Ejects %d" % [
-		"★".repeat(stars) + "☆".repeat(3 - stars), L().name,
+	win_label.text = "LEVEL CLEARED!\n%s\n%s\nTime %d:%02d (par %d:%02d) - Ejects %d" % [
+		"Stars: %d / 3" % stars, L().name,
 		int(elapsed) / 60, int(elapsed) % 60, int(par[0]) / 60, int(par[0]) % 60, eject_count]
 	win_panel.visible = true
 	win_panel.scale = Vector2(0.7, 0.7)
