@@ -4,7 +4,7 @@ extends Node3D
 
 const YARD := Rect2(-10, -7, 20, 14)        # x,z bounds of play area
 const DIVIDER_X := 2.5                       # fence line between zones
-const GATE_HALF := 1.1                       # gate gap half-width in z
+const GATE_HALF := 1.6                       # gate gap half-width in z
 
 # prop type: [eat_radius, growth, collision_size(Vector3), mass]
 const TYPES := {
@@ -98,7 +98,7 @@ const LEVELS := [
 	 "ground":Color(0.90,0.80,0.55), "stripe":Color(0.94,0.85,0.62), "zoneb":Color(0.85,0.74,0.50),
 	 "surround":Color(0.20,0.62,0.78), "sky":Color(0.60,0.85,0.95), "edge":Color(0.62,0.48,0.32),
 	 "switch":null, "plate":Vector2(-9.4,5.6), "birdhouse":false,
-	 "divider":[5.0,-2.0,7.0,2.5], "walls":[[-8.0,0.5,0.9,5.0]],
+	 "start":Vector3(-8,0,-4.5), "divider":[5.0,-7.0,-2.0,-4.5], "walls":[[-8.0,0.5,0.9,5.0]],
 	 "wall_color":Color(0.62,0.48,0.32), "par":[180,3],
 	 "intro":"The pier gate needs weight: catapult something heavy onto the plate!",
 	 "layout":[
@@ -162,7 +162,7 @@ const LEVELS := [
 	 "ground":Color(0.45,0.45,0.48), "stripe":Color(0.50,0.50,0.53), "zoneb":Color(0.55,0.52,0.48),
 	 "surround":Color(0.32,0.34,0.38), "sky":Color(0.70,0.78,0.88), "edge":Color(0.72,0.45,0.35),
 	 "switch":Vector2(-16.2,-2.2), "plate":null, "birdhouse":false,
-	 "start":Vector3(-15,0,1.5), "divider":[4.0,-3.0,3.0,0.0],
+	 "start":Vector3(-15,0,1.5), "divider":[4.0,-3.0,6.0,0.0],
 	 "walls":[[-10,-4.6,6.0,1.6],[2.5,4.6,6.0,1.6],[12,-4.6,6.0,1.6]],
 	 "wall_color":Color(0.72,0.45,0.35), "par":[200,4],
 	 "intro":"Downtown! Shops, hydrants, lampposts — and traffic at the end.",
@@ -265,6 +265,10 @@ var hud_size: ProgressBar
 var win_panel: PanelContainer
 var win_label: Label
 var audio: Array = []
+var music_player: AudioStreamPlayer
+var music_btn: Button
+var music_started := false
+var music_muted := false
 var rng := RandomNumberGenerator.new()
 var saved_stars: Dictionary = {}
 func _load_save() -> void:
@@ -272,12 +276,14 @@ func _load_save() -> void:
 	if cfg.load("user://gulp_save.cfg") == OK:
 		for i in range(LEVELS.size()):
 			saved_stars[i] = int(cfg.get_value("stars", "level_%d" % i, 0))
+		music_muted = bool(cfg.get_value("prefs", "music_muted", false))
 func _save_stars(stars: int) -> void:
 	if stars > int(saved_stars.get(level_idx, 0)):
 		saved_stars[level_idx] = stars
 	var cfg := ConfigFile.new()
 	for i in range(LEVELS.size()):
 		cfg.set_value("stars", "level_%d" % i, int(saved_stars.get(i, 0)))
+	cfg.set_value("prefs", "music_muted", music_muted)
 	cfg.save("user://gulp_save.cfg")
 
 func _ready() -> void:
@@ -290,6 +296,9 @@ func _ready() -> void:
 	if li >= 0 and li + 1 < args0.size():
 		level_idx = clampi(int(args0[li + 1]) - 1, 0, LEVELS.size() - 1)
 	hole_pos = L().get("start", Vector3(-5, 0, 0))
+	if not in_shape(hole_pos.x, hole_pos.z, 0.3):
+		var q0: Rect2 = L().shape[0]
+		hole_pos = Vector3(q0.position.x + q0.size.x / 2.0, 0, q0.position.y + q0.size.y / 2.0)
 	aim_target = hole_pos + Vector3(4, 0, 0)
 	_build_environment()
 	_build_yard()
@@ -310,6 +319,8 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if "--test" in args:
 		_run_test()
+	elif "--chokepoints" in args:
+		_run_chokepoints()
 	elif "--screenshot" in args:
 		_run_screenshot(args)
 
@@ -321,7 +332,7 @@ func _mat(c: Color, rough := 0.9) -> StandardMaterial3D:
 	return m
 
 const PATTERNS := [0, 1, 2, 0, 0, 3, 4, 0]  # grass, tile, sand, pavement, planks
-func _ground_mat(c: Color, pattern_override := -1) -> ShaderMaterial:
+func _ground_mat(c: Color, pattern_override := -1, surround := false) -> ShaderMaterial:
 	var sh := Shader.new()
 	sh.code = """
 shader_type spatial;
@@ -329,11 +340,12 @@ uniform vec4 albedo : source_color;
 uniform vec3 hole_pos;
 uniform float hole_r;
 uniform int pattern;
+uniform float surround_flag;
 varying vec3 wp;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
-	if (distance(wp.xz, hole_pos.xz) < hole_r) discard;
+	if (surround_flag < 0.5 && distance(wp.xz, hole_pos.xz) < hole_r) discard;
 	vec3 col = albedo.rgb;
 	vec2 g = wp.xz;
 	float n = hash(floor(g * 7.0));
@@ -370,8 +382,10 @@ void fragment() {
 		if (joint < 0.02) col *= 0.70;
 	}
 	// soft darkening right at the hole rim sells the depth
-	float d = distance(wp.xz, hole_pos.xz);
-	col *= mix(0.55, 1.0, smoothstep(hole_r, hole_r + 0.55, d));
+	if (surround_flag < 0.5) {
+		float d = distance(wp.xz, hole_pos.xz);
+		col *= mix(0.55, 1.0, smoothstep(hole_r, hole_r + 0.55, d));
+	}
 	ALBEDO = col;
 	ROUGHNESS = 0.95;
 }
@@ -382,14 +396,15 @@ void fragment() {
 	m.set_shader_parameter("hole_pos", hole_pos)
 	m.set_shader_parameter("hole_r", hole_r)
 	m.set_shader_parameter("pattern", pattern_override if pattern_override >= 0 else PATTERNS[level_idx])
+	m.set_shader_parameter("surround_flag", 1.0 if surround else 0.0)
 	ground_mats.append(m)
 	return m
 
-func _box(parent: Node, pos: Vector3, size: Vector3, c: Color, shadow := true, ground := false, pattern := -1) -> MeshInstance3D:
+func _box(parent: Node, pos: Vector3, size: Vector3, c: Color, shadow := true, ground := false, pattern := -1, surround := false) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = size
-	bm.material = _ground_mat(c, pattern) if ground else _mat(c)
+	bm.material = _ground_mat(c, pattern, surround) if ground else _mat(c)
 	mi.mesh = bm
 	mi.position = pos
 	if not shadow:
@@ -450,18 +465,33 @@ func yard() -> Rect2:
 		r = r.merge(q)
 	return r
 
-func in_shape(x: float, z: float, margin := 0.0) -> bool:
+func _in_shape_raw(x: float, z: float) -> bool:
 	for q in L().shape:
-		if x >= q.position.x + margin and x <= q.end.x - margin and z >= q.position.y + margin and z <= q.end.y - margin:
+		if x >= q.position.x and x <= q.end.x and z >= q.position.y and z <= q.end.y:
 			return true
 	return false
+
+func in_shape(x: float, z: float, margin := 0.0) -> bool:
+	if margin <= 0.0:
+		for q in L().shape:
+			if x >= q.position.x + margin and x <= q.end.x - margin and z >= q.position.y + margin and z <= q.end.y - margin:
+				return true
+		return false
+	# Margin shrinks only the exposed boundary. Shape rects often touch
+	# edge-to-edge (alcove seams, bridges); shrinking each rect separately
+	# made the seam itself impassable. Instead require the point and its
+	# margin-offset neighbours to all be inside the union.
+	if not _in_shape_raw(x, z):
+		return false
+	return _in_shape_raw(x + margin, z) and _in_shape_raw(x - margin, z) \
+		and _in_shape_raw(x, z + margin) and _in_shape_raw(x, z - margin)
 
 func _build_yard() -> void:
 	var yd := yard()
 	var cx := yd.position.x + yd.size.x / 2.0
 	var cz := yd.position.y + yd.size.y / 2.0
 	# the world beyond the edge: pond / bay / harbor water / dark floor
-	_box(self, Vector3(cx, -0.85, cz), Vector3(90, 0.5, 70), L().surround, false, true, 5)
+	_box(self, Vector3(cx, -0.85, cz), Vector3(90, 0.5, 70), L().surround, false, true, 5, true)
 	# footprint ground: one slab per shape rect, with a darker skirt so the
 	# level reads as a raised diorama island, whatever its outline
 	for q in L().shape:
@@ -540,7 +570,7 @@ func _build_divider() -> void:
 	var fence_scene: PackedScene = load("res://assets/fence_panel.glb")
 	var z := float(div[1]) + 0.5
 	while z < float(div[2]):
-		if absf(z - gz) > 1.5:
+		if absf(z - gz) > GATE_HALF + 0.45:
 			var f: Node3D = fence_scene.instantiate()
 			f.position = Vector3(dx, 0, z)
 			f.rotation.y = PI / 2
@@ -551,7 +581,7 @@ func _build_divider() -> void:
 	gate_node.position = Vector3(dx, 0, gz - GATE_HALF)
 	add_child(gate_node)
 	var gate_panel: Node3D = fence_scene.instantiate()
-	gate_panel.scale = Vector3(1.1, 1.0, 1.0)
+	gate_panel.scale = Vector3(1.55, 1.0, 1.0)
 	gate_panel.position = Vector3(0, 0, GATE_HALF)
 	gate_panel.rotation.y = PI / 2
 	gate_node.add_child(gate_panel)
@@ -573,41 +603,7 @@ func _build_decor() -> void:
 	var drng := RandomNumberGenerator.new()
 	drng.seed = 1234 + level_idx * 777
 	var yd := yard()
-	var placed := 0
-	var tries := 0
-	while placed < 70 and tries < 600:
-		tries += 1
-		var x := drng.randf_range(yd.position.x + 0.4, yd.end.x - 0.4)
-		var z := drng.randf_range(yd.position.y + 0.4, yd.end.y - 0.4)
-		if not in_shape(x, z, 0.35):
-			continue
-		placed += 1
-		var kind := drng.randi_range(0, 2)
-		var mi := MeshInstance3D.new()
-		if kind == 0:
-			var sm := SphereMesh.new()
-			sm.radius = 0.09
-			sm.height = 0.18
-			sm.material = _mat([Color(1,0.55,0.65), Color(1,0.85,0.35), Color(0.95,0.95,1.0)][drng.randi_range(0,2)], 0.6)
-			mi.mesh = sm
-			mi.position = Vector3(x, 0.14, z)
-		elif kind == 1:
-			var cm := CylinderMesh.new()
-			cm.top_radius = 0.01
-			cm.bottom_radius = 0.11
-			cm.height = 0.34
-			cm.material = _mat(L().ground.darkened(0.25), 1.0)
-			mi.mesh = cm
-			mi.position = Vector3(x, 0.17, z)
-		else:
-			var sm2 := SphereMesh.new()
-			sm2.radius = drng.randf_range(0.08, 0.16)
-			sm2.height = sm2.radius * 1.2
-			sm2.material = _mat(Color(0.62, 0.60, 0.56), 1.0)
-			mi.mesh = sm2
-			mi.position = Vector3(x, 0.05, z)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mi)
+	# (no ground scatter: pebbles/tufts read as edible props — texture only)
 	# backdrop trees / bushes beyond the edge + drifting clouds
 	for i in range(14):
 		var ang := drng.randf() * TAU
@@ -653,6 +649,41 @@ func _build_decor() -> void:
 		add_child(cloud)
 		clouds.append(cloud)
 
+
+func _hole_mask_mat(c: Color) -> ShaderMaterial:
+	# Discard hole fragments outside the island footprint so the black
+	# disc / rim never renders over the water at the edges.
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+uniform vec4 albedo : source_color;
+uniform vec4 rects[8];
+uniform int rect_count;
+varying vec3 wp;
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	bool inside = false;
+	for (int i = 0; i < rect_count; i++) {
+		vec4 r = rects[i];
+		if (wp.x >= r.x && wp.x <= r.x + r.z && wp.z >= r.y && wp.z <= r.y + r.w) inside = true;
+	}
+	if (!inside) discard;
+	ALBEDO = albedo.rgb;
+	ROUGHNESS = 1.0;
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("albedo", c)
+	var rects: Array = []
+	for q in L().shape:
+		rects.append(Vector4(q.position.x, q.position.y, q.size.x, q.size.y))
+	while rects.size() < 8:
+		rects.append(Vector4(0, 0, -1, -1))
+	m.set_shader_parameter("rects", rects)
+	m.set_shader_parameter("rect_count", L().shape.size())
+	return m
+
 func _build_hole() -> void:
 	hole_node = Node3D.new()
 	add_child(hole_node)
@@ -662,7 +693,7 @@ func _build_hole() -> void:
 	cm.bottom_radius = 0.82
 	cm.height = 0.10
 	cm.radial_segments = 40
-	cm.material = _mat(Color(0.02, 0.02, 0.03), 1.0)
+	cm.material = _hole_mask_mat(Color(0.02, 0.02, 0.03))
 	hole_disc.mesh = cm
 	hole_disc.position.y = -0.45  # below ground: objects sink IN FRONT of the black, not under a lid
 	hole_disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -692,7 +723,7 @@ func _build_hole() -> void:
 	tm.outer_radius = 1.10
 	tm.rings = 40
 	tm.ring_segments = 10
-	tm.material = _mat(Color(0.45, 0.32, 0.18), 1.0)
+	tm.material = _hole_mask_mat(Color(0.45, 0.32, 0.18))
 	hole_rim.mesh = tm
 	hole_rim.position.y = 0.03
 	hole_rim.scale.y = 0.35
@@ -874,16 +905,16 @@ func _build_hud() -> void:
 	bar.add_theme_stylebox_override("panel", bar_sb)
 	layer.add_child(bar)
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 9)
+	top.add_theme_constant_override("separation", 6)
 	bar.add_child(top)
 	var title := Label.new()
 	title.text = "GULP!"
-	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_font_size_override("font_size", 26)
 	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
 	top.add_child(title)
 	var lvl := Label.new()
 	lvl.text = L().name + "\n" + L().sub
-	lvl.add_theme_font_size_override("font_size", 15)
+	lvl.add_theme_font_size_override("font_size", 13)
 	lvl.add_theme_color_override("font_color", Color.WHITE)
 	top.add_child(lvl)
 	for i in range(LEVELS.size()):
@@ -891,14 +922,14 @@ func _build_hud() -> void:
 		var st: int = int(saved_stars.get(i, 0))
 		lb.text = str(i + 1) + ("★".repeat(st) if st > 0 else "")
 		lb.tooltip_text = LEVELS[i].name
-		lb.add_theme_font_size_override("font_size", 16)
+		lb.add_theme_font_size_override("font_size", 14)
 		_style_btn(lb, Color(0.95, 0.55, 0.15) if i == level_idx else Color(0.25, 0.32, 0.42, 0.9))
 		lb.pressed.connect(func() -> void:
 			Engine.set_meta("gulp_level", i)
 			get_tree().reload_current_scene())
 		top.add_child(lb)
 	hud_count = Label.new()
-	hud_count.add_theme_font_size_override("font_size", 24)
+	hud_count.add_theme_font_size_override("font_size", 20)
 	hud_count.add_theme_color_override("font_color", Color.WHITE)
 	top.add_child(hud_count)
 	var size_vb := VBoxContainer.new()
@@ -908,7 +939,7 @@ func _build_hud() -> void:
 	size_cap.add_theme_color_override("font_color", Color(1, 1, 1, 0.75))
 	size_vb.add_child(size_cap)
 	hud_size = ProgressBar.new()
-	hud_size.custom_minimum_size = Vector2(130, 18)
+	hud_size.custom_minimum_size = Vector2(90, 16)
 	hud_size.max_value = 2.3
 	hud_size.show_percentage = false
 	var fill := StyleBoxFlat.new()
@@ -921,14 +952,22 @@ func _build_hud() -> void:
 	size_vb.add_child(hud_size)
 	top.add_child(size_vb)
 	hud_time = Label.new()
-	hud_time.add_theme_font_size_override("font_size", 20)
+	hud_time.add_theme_font_size_override("font_size", 17)
 	hud_time.add_theme_color_override("font_color", Color(1, 1, 1, 0.9))
 	top.add_child(hud_time)
 	var spacer := Control.new()
 	top.add_child(spacer)
+	music_btn = Button.new()
+	music_btn.text = "♪✕" if music_muted else "♪"
+	music_btn.tooltip_text = "Background music (M)"
+	music_btn.add_theme_font_size_override("font_size", 20)
+	_style_btn(music_btn, Color(0.25, 0.32, 0.42, 0.9))
+	music_btn.pressed.connect(_toggle_music)
+	top.add_child(music_btn)
 	var reset := Button.new()
-	reset.text = "↺ Reset"
-	reset.add_theme_font_size_override("font_size", 22)
+	reset.text = "↺"
+	reset.add_theme_font_size_override("font_size", 20)
+	reset.tooltip_text = "Reset level (R)"
 	_style_btn(reset, Color(0.25, 0.32, 0.42, 0.9))
 	reset.pressed.connect(func() -> void: get_tree().reload_current_scene())
 	top.add_child(reset)
@@ -1031,6 +1070,32 @@ func _build_audio() -> void:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		audio.append(p)
+	music_player = AudioStreamPlayer.new()
+	var stream: AudioStreamWAV = load("res://assets/music.wav")
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_begin = 0
+	stream.loop_end = int(stream.get_length() * stream.mix_rate)
+	music_player.stream = stream
+	music_player.volume_db = -19.0
+	add_child(music_player)
+
+func _start_music() -> void:
+	# web autoplay rules: only start after a user gesture
+	if music_started or music_muted or music_player == null:
+		return
+	music_started = true
+	music_player.play()
+
+func _toggle_music() -> void:
+	music_muted = not music_muted
+	if music_btn:
+		music_btn.text = "♪✕" if music_muted else "♪"
+	if music_muted:
+		music_player.stop()
+		music_started = false
+	else:
+		_start_music()
+	_save_stars(int(saved_stars.get(level_idx, 0)))
 
 func _play(name: String, pitch := 1.0) -> void:
 	for p in audio:
@@ -1084,6 +1149,8 @@ func _update_aim(_delta: float) -> void:
 
 # ---------------------------------------------------------------- gameplay
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton or event is InputEventScreenTouch or event is InputEventKey or event is InputEventJoypadButton:
+		_start_music()
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		dragging = event.pressed
 		if dragging:
@@ -1117,6 +1184,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_eject()
 		elif event.keycode == KEY_R:
 			get_tree().reload_current_scene()
+		elif event.keycode == KEY_M:
+			_toggle_music()
 
 func _update_drag_target(screen_pos: Vector2) -> void:
 	var from := camera.project_ray_origin(screen_pos)
@@ -1185,8 +1254,12 @@ func _move_hole(delta: float) -> void:
 	var dx2: float = div[0]
 	var gz2: float = div[3]
 	if hole_pos.z > float(div[1]) - 0.2 and hole_pos.z < float(div[2]) + 0.2:
+		if gate_open and absf(hole_pos.x - dx2) < 1.6 and absf(hole_pos.z - gz2) < GATE_HALF + 0.9:
+			# gentle funnel: a big hole slides through the gate instead of
+			# sticking on the fence beside it
+			hole_pos.z = lerpf(hole_pos.z, gz2, minf(1.0, delta * 2.2))
 		if (prev.x - dx2) * (hole_pos.x - dx2) < 0.0:
-			if not gate_open or absf(hole_pos.z - gz2) > GATE_HALF - m * 0.4:
+			if not gate_open or absf(hole_pos.z - gz2) > GATE_HALF - minf(m, 0.45) * 0.35:
 				hole_pos.x = dx2 + signf(prev.x - dx2) * 0.01
 				if not gate_open and hint_stage < 3:
 					_set_hint("Gate's locked — catapult a snack at the target!" if L().switch != null else "Gate's locked — something heavy on the red plate!")
@@ -1630,6 +1703,49 @@ func _run_test() -> void:
 	print("TEST PASS")
 	get_tree().quit()
 
+
+func _run_chokepoints() -> void:
+	# Drive a big hole (r=1.15, bigger than any pre-gate size) through every
+	# gate / seam / bridge / alcove entrance using real movement code.
+	var routes := {
+		0: [Vector2(-5, 0), Vector2(0.5, -2), Vector2(6, -2), Vector2(6, -5.5)],
+		1: [Vector2(-5, 0), Vector2(-1.5, 2), Vector2(-1.5, 6), Vector2(1.8, 0), Vector2(6, 0), Vector2(6.5, -6)],
+		2: [Vector2(-8, -4.5), Vector2(-6.3, 0), Vector2(-6.3, 4), Vector2(-6.3, -4.5), Vector2(8, -4.5), Vector2(8, 4)],
+		3: [Vector2(-8, 0), Vector2(8, 0), Vector2(8, -2.5)],
+		4: [Vector2(-11, 7), Vector2(11, 7), Vector2(11, -7), Vector2(-11, -7)],
+		5: [Vector2(-15, 1.5), Vector2(-6.5, -4.5), Vector2(-6.5, 0), Vector2(15, 0)],
+		6: [Vector2(-11, -6), Vector2(-6, -2.5), Vector2(8, -2.5), Vector2(7.5, 2), Vector2(7.5, 6.5)],
+		7: [Vector2(-11, 7), Vector2(-11, -7), Vector2(0, -7), Vector2(7, -7), Vector2(7, 2.8), Vector2(7, 6), Vector2(11, 6)],
+	}
+	await get_tree().create_timer(0.4).timeout
+	gate_open = true
+	hole_r = 1.15
+	hole_target_r = 1.15
+	var route: Array = routes[level_idx]
+	# spawn must be inside the footprint and match the route start (no teleport)
+	if not in_shape(hole_pos.x, hole_pos.z, 0.3):
+		print("CHOKE FAIL level %d spawn %s outside footprint" % [level_idx + 1, str(hole_pos)])
+		get_tree().quit(1)
+		return
+	print("CHOKE level %d spawn %s OK" % [level_idx + 1, str(hole_pos)])
+	for wi in range(1, route.size()):
+		var wp: Vector2 = route[wi]
+		dragging = true
+		drag_target = Vector3(wp.x, 0, wp.y)
+		var t := 0.0
+		while Vector2(hole_pos.x, hole_pos.z).distance_to(wp) > 0.55 and t < 14.0:
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+		var d := Vector2(hole_pos.x, hole_pos.z).distance_to(wp)
+		print("CHOKE level %d waypoint %s dist %.2f hole %s" % [level_idx + 1, str(wp), d, str(hole_pos)])
+		if d > 0.9:
+			print("CHOKE FAIL level %d stuck before %s at %s" % [level_idx + 1, str(wp), str(hole_pos)])
+			get_tree().quit(1)
+			return
+	dragging = false
+	print("CHOKE PASS level %d" % (level_idx + 1))
+	get_tree().quit()
+
 func _run_screenshot(args: Array) -> void:
 	var path := "res://screenshot.png"
 	var idx := args.find("--screenshot")
@@ -1639,9 +1755,21 @@ func _run_screenshot(args: Array) -> void:
 	# stage a lively mid-game moment: hole grown, near grill, some props gone
 	hole_target_r = 0.85
 	hole_r = 0.85
-	hole_pos = L().get("start", Vector3(-5, 0, 0)) + Vector3(2.2, 0, -1.2)
+	if "--edge" in args:
+		hole_target_r = 1.3
+		hole_r = 1.3
+	hole_pos = L().get("start", Vector3(-5, 0, 0))
+	if not in_shape(hole_pos.x, hole_pos.z, 0.3):
+		var q0: Rect2 = L().shape[0]
+		hole_pos = Vector3(q0.position.x + q0.size.x / 2.0, 0, q0.position.y + q0.size.y / 2.0) + Vector3(2.2, 0, -1.2)
 	if not in_shape(hole_pos.x, hole_pos.z, 0.4):
 		hole_pos = L().get("start", Vector3(-5, 0, 0))
+	if "--edge" in args:
+		var q0: Rect2 = L().shape[0]
+		hole_pos = Vector3(q0.position.x + 0.35, 0, q0.position.y + q0.size.y / 2.0)
+	if not in_shape(hole_pos.x, hole_pos.z, 0.3):
+		var q0: Rect2 = L().shape[0]
+		hole_pos = Vector3(q0.position.x + q0.size.x / 2.0, 0, q0.position.y + q0.size.y / 2.0)
 	facing = Vector3(0.7, 0, -0.7).normalized()
 	eaten_count = 0
 	_update_hud()
