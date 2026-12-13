@@ -22,7 +22,7 @@ const TYPES := {
 	"picnic_table":[1.05,0.300,Vector3(1.95,1.10,1.95),6.0],
 	"tree":    [0.95, 0.450, Vector3(1.10,3.10,1.10), 8.0],
 	"shed":    [1.35, 0.650, Vector3(2.25,2.60,1.80), 14.0],
-	"car":     [1.50, 0.550, Vector3(3.65,1.55,1.80), 20.0],
+	"car":     [1.40, 0.550, Vector3(3.20,1.55,1.80), 20.0],
 	"mug":     [0.16, 0.025, Vector3(0.30,0.30,0.24), 0.4],
 	"bottle":  [0.18, 0.030, Vector3(0.24,0.65,0.24), 0.5],
 	"toaster": [0.34, 0.070, Vector3(0.55,0.55,0.38), 1.2],
@@ -42,89 +42,105 @@ const TYPES := {
 	"duck":    [0.34, 0.080, Vector3(0.70,0.70,0.55), 1.0],
 }
 
-# level layout: [type, x, z, rot_y_deg]
-const LAYOUT := [
-	# --- Zone A: front yard (small -> medium) ---
-	["apple",-8.6,4.6,0],["apple",-8.1,5.3,0],["apple",-7.4,4.4,0],
-	["apple",-3.2,-5.6,0],["apple",-2.5,-5.0,0],["apple",0.6,5.6,0],
-	["ball",-6.8,1.8,0],["ball",-1.6,3.4,0],["ball",1.2,-2.2,0],
-	["gnome",-8.8,-1.4,30],["gnome",0.2,1.6,-20],
-	["pot",-7.6,-4.6,0],["pot",-5.4,5.4,0],["pot",-0.8,-5.8,0],["pot",1.5,4.2,0],
-	["crate",-6.2,-1.5,15],["crate",-5.5,-1.6,-10],["crate",-5.85,-1.55,5],
-	["rock",-3.8,0.6,40],["rock",1.4,6.0,10],
-	["trashcan",-8.9,6.0,0],["trashcan",-2.2,-1.8,0],
-	["chair",-4.6,3.2,160],["chair",-3.7,3.3,200],["chair",0.9,-5.4,90],
-	["grill",-6.6,4.0,20],
-	["bench",-1.8,6.1,0],
-	# --- Zone B: patio (big finish) ---
-	["chair",4.6,4.8,180],["pot",3.8,-5.8,0],["crate",4.2,1.9,25],
-	["bench",5.2,-4.4,90],["picnic_table",6.4,3.4,0],
-	["tree",8.9,-5.4,0],["shed",8.2,5.2,-90],["car",6.8,-1.6,90],
-]
 const BIRDHOUSE_POS := Vector3(0.8, 0, -4.6)   # on a pole, knock it down!
-const SWITCH_POS := Vector3(-9.2, 0, -5.9)    # catapult target -> opens gate
 
 
-# level: name, theme colors, layout, switch (null=none), plate (null=none), birdhouse, intro
+# Footprints: each level is a union of rectangles — no more square yards.
+# shape = play area, surround = the world beyond the edge (pond, bay, void…)
+# divider = [x, z_min, z_max, gate_z] fence segment with a locked gate
 const LEVELS := [
-	{"name":"1 · Backyard", "ground":Color(0.16,0.42,0.12), "stripe":Color(0.20,0.48,0.14),
-	 "zoneb":Color(0.55,0.48,0.38), "layout":LAYOUT, "switch":Vector2(-9.2,-5.9),
-	 "plate":null, "birdhouse":true, "divider_x":2.5, "gate_z":0.0, "walls":[[-5.5,-3.5,0.8,4.0]], "wall_color":Color(0.14,0.38,0.16), "intro":"Eat small things to grow! Stick / WASD / drag to move."},
-	{"name":"2 · Kitchen Pantry", "ground":Color(0.82,0.74,0.62), "stripe":Color(0.88,0.80,0.68),
-	 "zoneb":Color(0.62,0.50,0.40), "switch":Vector2(-9.2,5.9), "plate":null, "birdhouse":false, "divider_x":1.0, "gate_z":-3.0, "walls":[[-4.5,-1.8,7.0,0.9],[-4.5,2.8,7.0,0.9],[5.5,0.5,0.9,6.0]], "wall_color":Color(0.55,0.42,0.30),
+	{"name":"1 · Backyard", "sub":"An L-shaped yard with a pond notch",
+	 "shape":[Rect2(-10,-7,13,14), Rect2(3,-7,7,8)],
+	 "ground":Color(0.16,0.42,0.12), "stripe":Color(0.20,0.48,0.14), "zoneb":Color(0.62,0.52,0.40),
+	 "surround":Color(0.25,0.55,0.65), "sky":Color(0.55,0.78,0.92), "edge":Color(0.45,0.32,0.18),
+	 "switch":Vector2(-9.2,-5.9), "plate":null, "birdhouse":true,
+	 "divider":[2.5,-7.0,7.0,-2.0], "walls":[[-5.5,-3.5,0.8,4.0]], "wall_color":Color(0.14,0.38,0.16),
+	 "par":[150,4], "intro":"Eat small things to grow! Stick / WASD / drag to move.",
+	 "layout":[
+		["apple",-8.6,4.6,0],["apple",-8.1,5.3,0],["apple",-7.4,4.4,0],
+		["apple",-3.2,-5.6,0],["apple",-2.5,-5.0,0],["apple",0.6,5.6,0],
+		["ball",-6.8,1.8,0],["ball",-1.6,3.4,0],["ball",1.2,-2.2,0],
+		["gnome",-8.8,-1.4,30],["gnome",0.2,1.6,-20],
+		["pot",-7.6,-4.6,0],["pot",-5.4,5.4,0],["pot",-0.8,-5.8,0],["pot",1.5,4.2,0],
+		["crate",-6.2,-1.5,15],["crate",-5.5,-1.6,-10],["crate",-5.85,-1.55,5],
+		["rock",-3.8,0.6,40],["rock",1.4,6.0,10],
+		["trashcan",-8.9,6.0,0],["trashcan",-2.2,-1.8,0],
+		["chair",-4.6,3.2,160],["chair",-3.7,3.3,200],["chair",0.9,-5.4,90],
+		["grill",-6.6,4.0,20],["bench",-1.8,6.1,0],
+		["chair",4.6,-0.2,180],["pot",3.8,-5.8,0],["crate",4.2,-3.4,25],
+		["bench",5.2,-5.6,90],["picnic_table",7.6,-0.6,0],
+		["tree",9.2,-6.0,0],["shed",8.6,-3.4,-90],["car",6.2,-4.6,90],
+	]},
+	{"name":"2 · Kitchen Pantry", "sub":"A T-shaped kitchen, fridges in the alcove",
+	 "shape":[Rect2(-10,-4,20,8), Rect2(-3,4,9,4), Rect2(3,-8,7,4)],
+	 "ground":Color(0.82,0.74,0.62), "stripe":Color(0.88,0.80,0.68), "zoneb":Color(0.62,0.50,0.40),
+	 "surround":Color(0.38,0.30,0.24), "sky":Color(0.92,0.85,0.72), "edge":Color(0.55,0.42,0.30),
+	 "switch":Vector2(-9.2,3.2), "plate":null, "birdhouse":false,
+	 "divider":[3.0,-4.0,4.0,0.0], "walls":[[-5.5,-1.8,6.0,0.9],[-5.5,2.2,6.0,0.9],[0.5,5.8,0.9,3.4]],
+	 "wall_color":Color(0.55,0.42,0.30), "par":[170,4],
 	 "intro":"Breakfast first. The pantry gate target hides in the corner…",
 	 "layout":[
-		["mug",-8.6,4.4,0],["mug",-8.0,5.2,40],["mug",-3.0,-5.4,0],["mug",0.8,5.4,0],["mug",-1.8,4.6,0],
-		["apple",-7.2,4.2,0],["apple",-2.4,-4.8,0],["apple",1.2,-2.0,0],
-		["bottle",-6.8,1.6,0],["bottle",-1.4,3.6,0],["bottle",0.4,-5.6,0],["bottle",-8.8,-1.2,0],
-		["toaster",-5.6,5.2,15],["toaster",-0.6,-3.4,-20],
-		["melon",-6.4,-3.2,0],["melon",1.4,4.0,0],["melon",-3.8,0.6,30],
-		["crate",-5.8,-5.6,10],["crate",0.2,1.4,-15],
-		["chair",-4.4,3.0,160],["chair",-3.5,3.1,200],["chair",1.0,-5.2,90],
-		["trashcan",-8.9,-5.8,0],
-		["bench",-1.6,6.1,0],
-		["chair",4.6,4.8,180],["mug",3.8,-5.6,0],["bottle",4.4,-4.6,0],
-		["crate",4.2,1.9,25],["crate",5.4,-2.6,-10],["melon",6.2,5.6,0],
-		["bench",5.2,-4.6,90],["picnic_table",6.6,3.2,0],
-		["fridge",8.8,-5.2,-90],["fridge",8.6,5.4,180],
+		["mug",-8.6,2.8,0],["mug",-8.0,3.4,40],["mug",-2.0,6.8,0],["mug",4.6,6.6,0],["mug",-1.8,3.2,0],
+		["apple",-7.2,2.6,0],["apple",-2.4,-3.2,0],["apple",1.2,-2.0,0],["apple",2.8,7.0,0],
+		["bottle",-6.8,0.4,0],["bottle",-1.4,3.4,0],["bottle",0.4,-3.4,0],["bottle",-8.8,-2.6,0],
+		["toaster",-4.6,3.2,15],["toaster",-0.6,-2.8,-20],["toaster",-1.6,5.2,30],
+		["melon",-6.4,-3.0,0],["melon",1.8,2.8,0],["melon",-3.8,0.2,30],
+		["crate",-8.8,-3.2,10],["crate",0.2,0.8,-15],["crate",4.8,5.0,20],
+		["chair",-4.4,1.2,160],["chair",-3.5,1.3,200],["chair",1.6,-3.2,90],
+		["trashcan",-9.2,-3.2,0],["bench",-0.5,7.2,0],
+		["chair",5.2,2.8,180],["mug",4.2,-2.8,0],["bottle",4.4,-1.6,0],
+		["crate",5.6,0.6,25],["crate",8.8,2.6,-10],["melon",7.4,-2.8,0],
+		["bench",8.6,0.4,90],["picnic_table",7.2,2.4,0],
+		["fridge",8.8,-6.6,-90],["fridge",5.2,-6.8,180],
 	]},
-	{"name":"3 · Beach Day", "ground":Color(0.90,0.80,0.55), "stripe":Color(0.94,0.85,0.62),
-	 "zoneb":Color(0.45,0.70,0.78), "switch":null, "plate":Vector2(-8.6,-5.4), "birdhouse":false, "divider_x":0.5, "gate_z":3.5, "walls":[[-3.5,0.0,0.9,7.0],[5.5,-2.5,6.0,0.9]], "wall_color":Color(0.62,0.48,0.32),
+	{"name":"3 · Beach Day", "sub":"A crescent cove around the bay",
+	 "shape":[Rect2(-11,-7,22,5), Rect2(-11,-2,6,9), Rect2(5,-2,6,9)],
+	 "ground":Color(0.90,0.80,0.55), "stripe":Color(0.94,0.85,0.62), "zoneb":Color(0.85,0.74,0.50),
+	 "surround":Color(0.20,0.62,0.78), "sky":Color(0.60,0.85,0.95), "edge":Color(0.62,0.48,0.32),
+	 "switch":null, "plate":Vector2(-9.4,5.6), "birdhouse":false,
+	 "divider":[5.0,-2.0,7.0,2.5], "walls":[[-8.0,0.5,0.9,5.0]],
+	 "wall_color":Color(0.62,0.48,0.32), "par":[180,3],
 	 "intro":"The pier gate needs weight: catapult something heavy onto the plate!",
 	 "layout":[
-		["apple",-8.4,4.6,0],["apple",-7.6,5.3,0],["apple",-2.8,-5.4,0],["apple",0.8,5.5,0],
-		["ball",-6.8,1.8,0],["ball",-1.6,3.4,0],["ball",1.2,-2.4,0],["ball",-4.6,-1.4,0],
-		["bucket",-7.8,-3.4,0],["bucket",-0.8,-5.6,0],["bucket",1.5,4.2,0],["bucket",-3.4,5.6,0],
-		["bottle",-5.4,3.2,0],["bottle",0.2,1.6,0],
-		["cooler",-6.2,-5.8,10],["cooler",-1.8,-2.2,-15],
-		["chair",-4.6,0.6,160],["chair",0.9,-4.2,90],
-		["umbrella",-8.6,0.8,0],["umbrella",-2.2,6.0,0],
-		["surfboard",1.6,-5.8,20],
-		["bench",-4.8,-6.0,0],
-		["bucket",4.0,5.4,0],["ball",4.4,-5.4,0],["cooler",4.6,2.2,25],
-		["chair",5.4,-3.4,180],["umbrella",6.4,5.2,0],["surfboard",8.8,-1.8,-15],
-		["picnic_table",6.6,1.6,0],["tent",8.2,-5.0,90],["tent",7.8,4.6,-90],
+		["apple",-9.6,-3.4,0],["apple",-8.8,-4.4,0],["apple",-2.8,-5.8,0],["apple",-6.4,5.8,0],
+		["ball",-6.8,-4.6,0],["ball",-1.6,-3.4,0],["ball",2.2,-5.6,0],["ball",-9.4,1.2,0],
+		["bucket",-7.0,-5.8,0],["bucket",-0.8,-6.0,0],["bucket",-6.2,3.4,0],["bucket",3.4,-3.6,0],
+		["bottle",-5.4,-3.2,0],["bottle",-9.6,3.6,0],
+		["cooler",-4.4,-5.6,10],["cooler",-6.6,0.6,-15],
+		["chair",-3.2,-4.4,160],["chair",0.9,-5.8,90],["chair",-9.2,-1.0,200],
+		["umbrella",-10.0,-5.6,0],["umbrella",-6.0,6.0,0],
+		["surfboard",4.2,-5.8,20],["bench",-6.4,-3.4,0],
+		["bucket",6.2,5.8,0],["ball",9.6,-5.6,0],["cooler",7.0,3.6,25],
+		["chair",9.4,0.6,180],["umbrella",6.4,6.0,0],["surfboard",10.0,3.4,-15],
+		["picnic_table",8.0,0.8,0],["tent",8.6,-5.2,90],["tent",8.2,5.4,-90],
 	]},
-	{"name":"4 · Farmers Market", "ground":Color(0.35,0.55,0.25), "stripe":Color(0.40,0.60,0.28),
-	 "zoneb":Color(0.70,0.58,0.42), "switch":Vector2(-9.2,-5.9), "plate":null, "birdhouse":true, "divider_x":2.5, "gate_z":2.5, "walls":[[-5.0,-3.0,6.0,0.9],[-5.0,1.8,6.0,0.9],[6.0,-0.5,0.9,6.5]], "wall_color":Color(0.75,0.35,0.25),
+	{"name":"4 · Farmers Market", "sub":"A plus-shaped market square",
+	 "shape":[Rect2(-11,-4,22,8), Rect2(-4,-8,8,16)],
+	 "ground":Color(0.35,0.55,0.25), "stripe":Color(0.40,0.60,0.28), "zoneb":Color(0.70,0.58,0.42),
+	 "surround":Color(0.28,0.48,0.30), "sky":Color(0.58,0.80,0.90), "edge":Color(0.75,0.35,0.25),
+	 "switch":Vector2(-10.2,-3.2), "plate":null, "birdhouse":true,
+	 "divider":[4.0,-4.0,4.0,0.0], "walls":[[-7.0,-1.6,5.0,0.9],[-7.0,1.8,5.0,0.9],[0.0,5.6,5.0,0.9]],
+	 "wall_color":Color(0.75,0.35,0.25), "par":[190,4],
 	 "intro":"Market day! Hit the target, then clear the stalls.",
 	 "layout":[
-		["apple",-8.6,4.6,0],["apple",-8.1,5.3,0],["apple",-7.4,4.4,0],["apple",-3.2,-5.6,0],["apple",0.6,5.6,0],
-		["melon",-6.8,1.8,0],["melon",-1.6,3.4,0],["melon",1.2,-2.2,0],["melon",-4.8,-3.4,20],
-		["pot",-7.6,-4.6,0],["pot",-5.4,5.4,0],["pot",-0.8,-5.8,0],["pot",1.5,4.2,0],
-		["crate",-6.2,-1.5,15],["crate",-5.5,-1.6,-10],["crate",-5.85,-1.55,5],["crate",0.4,0.8,30],
-		["bottle",-2.2,-1.8,0],["bottle",-8.8,-1.4,0],
-		["chair",-4.6,3.2,160],["chair",0.9,-5.4,90],
-		["bench",-1.8,6.1,0],["umbrella",-8.4,-5.6,0],
-		["crate",4.2,1.9,25],["melon",4.6,4.8,0],["pot",3.8,-5.8,0],
-		["bench",5.2,-4.4,90],["picnic_table",6.4,3.4,0],["umbrella",5.6,6.0,0],
-		["tree",8.9,-5.4,0],["shed",8.2,5.2,-90],["car",6.8,-1.6,90],
+		["apple",-9.6,2.8,0],["apple",-9.0,3.4,0],["apple",-8.2,2.6,0],["apple",-2.8,-6.8,0],["apple",2.6,6.8,0],
+		["melon",-6.6,0.2,0],["melon",-1.6,3.2,0],["melon",2.2,-3.0,0],["melon",-2.6,-4.8,20],
+		["pot",-9.4,-2.8,0],["pot",-5.4,3.2,0],["pot",0.4,-6.8,0],["pot",3.0,3.0,0],
+		["crate",-6.2,-3.0,15],["crate",-5.5,-3.1,-10],["crate",-5.85,-3.05,5],["crate",0.4,0.6,30],
+		["bottle",-2.2,-1.8,0],["bottle",-9.8,0.6,0],["bottle",-3.2,6.6,0],
+		["chair",-4.6,3.0,160],["chair",1.4,-5.6,90],
+		["bench",0.0,7.2,0],["umbrella",-2.8,5.2,0],["umbrella",2.8,-6.6,0],
+		["crate",5.6,2.6,25],["melon",6.2,-2.8,0],["pot",5.2,-3.2,0],
+		["bench",7.4,3.0,90],["picnic_table",8.6,0.4,0],["umbrella",9.8,3.0,0],
+		["tree",10.2,-3.2,0],["shed",9.6,2.8,-90],["car",7.6,-1.8,90],
 	]},
-
-	{"name":"5 · Campsite Loop", "ground":Color(0.22,0.45,0.22), "stripe":Color(0.26,0.50,0.25),
-	 "zoneb":Color(0.35,0.55,0.30), "switch":Vector2(11.5,-7.5), "plate":null, "birdhouse":false,
-	 "yard":Rect2(-13,-9,26,18), "start":Vector3(-11,0,7), "divider_x":6.0, "gate_z":0.0,
-	 "walls":[[0,0,10.0,7.0]], "wall_color":Color(0.25,0.55,0.75), "wall_h":0.12,
+	{"name":"5 · Campsite Loop", "sub":"A ring trail around the lake",
+	 "shape":[Rect2(-13,-9,26,5), Rect2(-13,4,26,5), Rect2(-13,-4,6,8), Rect2(7,-4,6,8)],
+	 "ground":Color(0.22,0.45,0.22), "stripe":Color(0.26,0.50,0.25), "zoneb":Color(0.35,0.55,0.30),
+	 "surround":Color(0.22,0.58,0.72), "sky":Color(0.62,0.82,0.88), "edge":Color(0.40,0.28,0.16),
+	 "switch":Vector2(-11.8,-7.8), "plate":null, "birdhouse":false,
+	 "start":Vector3(-11,0,7), "divider":[7.0,4.0,9.0,6.5], "walls":[],
+	 "wall_color":Color(0.25,0.55,0.75), "par":[210,4],
 	 "intro":"Around the lake! The target hides on the far shore.",
 	 "layout":[
 		["apple",-11.5,5.5,0],["apple",-10.8,6.2,0],["apple",-6,7.5,0],["apple",3,7.8,0],["apple",-11,-7.5,0],
@@ -133,73 +149,82 @@ const LEVELS := [
 		["bottle",-9,7.8,0],["bottle",2,6.2,0],
 		["campfire",-8.5,-7,0],["campfire",4.5,7.5,0],
 		["cooler",-11.5,-3,15],["cooler",1,-6,0],
-		["chair",-7,4.2,160],["chair",-2,-7.5,90],["chair",5.5,4.5,180],
+		["chair",-7,4.8,160],["chair",-2,-7.5,90],["chair",5.5,5.2,180],
 		["barrel",-11,0.5,0],["barrel",-4,-8,0],
 		["umbrella",-6.5,5.8,0],["surfboard",3.5,-7.8,20],
 		["bench",0,8,0],["bench",-8,-8,90],
-		["tent",-10.5,7.8,30],["duck",-5,6,0],["duck",6,-6,0],
-		["crate",7.5,-7,20],["cooler",8,3,0],["chair",10,-4,180],["barrel",11,6,0],
-		["picnic_table",9.5,0.5,90],["tent",10.5,-7.5,-60],["tree",12,7.5,0],
+		["tent",-10.8,7.6,30],["duck",-5,6,0],["duck",10,-6,0],
+		["crate",8.2,6.8,20],["cooler",9,4.8,0],["chair",11,7.6,180],["barrel",12,5,0],
+		["picnic_table",10,0.5,90],["tent",10.5,-6.8,-60],["tree",12,-7.8,0],
 	]},
-	{"name":"6 · Main Street", "ground":Color(0.45,0.45,0.48), "stripe":Color(0.50,0.50,0.53),
-	 "zoneb":Color(0.55,0.52,0.48), "switch":Vector2(-15.5,-3.5), "plate":null, "birdhouse":false,
-	 "yard":Rect2(-17,-5,34,10), "start":Vector3(-15,0,2.5), "divider_x":4.0, "gate_z":0.0,
-	 "walls":[[-10,-3.8,7.0,2.0],[-1,3.8,7.0,2.0],[9,-3.8,7.0,2.0],[13,3.8,5.0,2.0]],
-	 "wall_color":Color(0.72,0.45,0.35),
+	{"name":"6 · Main Street", "sub":"A corridor with plaza bulges",
+	 "shape":[Rect2(-17,-3,34,6), Rect2(-14,-6,8,3), Rect2(-2,3,9,3), Rect2(8,-6,8,3)],
+	 "ground":Color(0.45,0.45,0.48), "stripe":Color(0.50,0.50,0.53), "zoneb":Color(0.55,0.52,0.48),
+	 "surround":Color(0.32,0.34,0.38), "sky":Color(0.70,0.78,0.88), "edge":Color(0.72,0.45,0.35),
+	 "switch":Vector2(-16.2,-2.2), "plate":null, "birdhouse":false,
+	 "start":Vector3(-15,0,1.5), "divider":[4.0,-3.0,3.0,0.0],
+	 "walls":[[-10,-4.6,6.0,1.6],[2.5,4.6,6.0,1.6],[12,-4.6,6.0,1.6]],
+	 "wall_color":Color(0.72,0.45,0.35), "par":[200,4],
 	 "intro":"Downtown! Shops, hydrants, lampposts — and traffic at the end.",
 	 "layout":[
-		["apple",-15.5,0.5,0],["apple",-14.8,1.2,0],["apple",-8,2.5,0],["apple",1,-2.5,0],
-		["mug",-13,-1,0],["mug",-5,3.5,0],["mug",2.5,1,0],
-		["hydrant",-12,3.8,0],["hydrant",-4,-3.8,0],["hydrant",2,-3.5,0],
-		["mailbox",-9,3.9,0],["mailbox",3.2,3.9,0],
-		["crate",-7,-2,15],["crate",-6.3,-2.1,-10],["crate",3,3,25],
+		["apple",-15.5,0.5,0],["apple",-14.8,1.2,0],["apple",-8,1.8,0],["apple",1,-1.8,0],
+		["mug",-13,-1,0],["mug",-5,2.2,0],["mug",2.5,1,0],["mug",0,5.2,0],
+		["hydrant",-12,-2.2,0],["hydrant",-4,2.2,0],["hydrant",2,-2.2,0],
+		["mailbox",-9,2.3,0],["mailbox",3.2,2.3,0],["mailbox",5,5.2,0],
+		["crate",-7,-1.4,15],["crate",-6.3,-1.5,-10],["crate",3,1.8,25],
 		["barrel",-11,-0.5,0],["barrel",-2,-1.5,0],
-		["lamppost",-13.5,-3.8,0],["lamppost",-5.5,3.8,0],["lamppost",1.5,-3.8,0],
-		["bench",-8.5,0,0],["bench",0.5,0.5,90],["duck",-6,0,0],
-		["pot",-14,3.8,0],["pot",-5.5,3.9,0],["umbrella",-1.5,-3.5,0],
-		["crate",6,2.5,20],["hydrant",7,-1,0],["mailbox",8,3.9,0],["lamppost",10,3.8,0],
-		["bench",11,0,0],["barrel",12,-2,0],["picnic_table",13.5,-1,90],
-		["car",14.5,0.5,0],["car",8.5,-1.2,180],
+		["lamppost",-13.5,-2.3,0],["lamppost",-5.5,2.3,0],["lamppost",1.5,-2.3,0],
+		["bench",-8.5,0.4,0],["bench",0.5,0.5,90],["duck",-6,0.6,0],
+		["pot",-14,2.2,0],["pot",-1,5.2,0],["umbrella",-1.5,-2.0,0],
+		["crate",6,1.8,20],["hydrant",7,-1,0],["mailbox",8,2.3,0],["lamppost",10,2.3,0],
+		["bench",11,0.4,0],["barrel",12,-1.6,0],["picnic_table",14.5,0.8,90],
+		["car",15.2,-1.2,0],["car",6.8,-1.5,180],
 	]},
-	{"name":"7 · The Harbor", "ground":Color(0.62,0.55,0.42), "stripe":Color(0.68,0.60,0.47),
-	 "zoneb":Color(0.72,0.58,0.40), "switch":null, "plate":Vector2(-11,7), "birdhouse":false,
-	 "yard":Rect2(-13,-9,26,18), "start":Vector3(-11,0,-7), "divider_x":5.0, "gate_z":-4.0,
-	 "walls":[[-4,4.5,12.0,8.0]], "wall_color":Color(0.30,0.60,0.72), "wall_h":0.12,
-	 "intro":"L-shaped dock. Heavy cargo on the plate opens the pier gate.",
+	{"name":"7 · The Harbor", "sub":"Islands and bridges over the water",
+	 "shape":[Rect2(-13,-8,11,10), Rect2(-2,-4,5,3), Rect2(3,-8,10,8), Rect2(6,0,3,4), Rect2(3,4,10,5)],
+	 "ground":Color(0.62,0.55,0.42), "stripe":Color(0.68,0.60,0.47), "zoneb":Color(0.72,0.58,0.40),
+	 "surround":Color(0.16,0.50,0.68), "sky":Color(0.58,0.80,0.90), "edge":Color(0.45,0.32,0.20),
+	 "switch":null, "plate":Vector2(-11.4,0.8), "birdhouse":false,
+	 "start":Vector3(-11,0,-6), "divider":[0.5,-4.0,-1.0,-2.5], "walls":[],
+	 "wall_color":Color(0.30,0.60,0.72), "par":[220,3],
+	 "intro":"Island-hop the harbor. Heavy cargo on the plate opens the bridge gate.",
 	 "layout":[
-		["apple",-11.5,-5.5,0],["apple",-10.8,-4.8,0],["apple",-6,-7.5,0],["apple",2,-7.8,0],
-		["ball",-8,-5,0],["ball",0,-5.5,0],
-		["bucket",-11,-2,0],["bucket",4,-7,0],["bucket",-3,-3,0],
-		["bottle",-9,-7.8,0],["bottle",3,-3.5,0],
-		["barrel",-11,0,0],["barrel",-10.2,0.2,0],["barrel",-2,-7.8,0],["barrel",1,-2,0],
-		["crate",-7,-2.5,15],["crate",-6.3,-2.6,-10],["crate",2.5,-6,25],
-		["cooler",-8.5,-3.5,10],["cooler",0.5,-7.5,0],
-		["chair",-5,-5.5,160],["chair",4,-2,90],
-		["lamppost",-12,-8,0],["lamppost",4.5,-8,0],
-		["bench",-4,-8.2,0],["duck",-6,-4,0],["duck",3,-5,0],
-		["crate",7,-7,20],["barrel",8,-3,0],["cooler",9.5,-6.5,0],["chair",11,-2,180],
-		["picnic_table",8.5,0,90],["tent",11.5,6.5,45],["boat",9,-5.5,90],
+		["apple",-11.5,-5.5,0],["apple",-10.8,-4.8,0],["apple",-6,-6.8,0],["apple",-3.4,-1.4,0],
+		["ball",-8,-5,0],["ball",-4,-3.4,0],
+		["bucket",-11,-2,0],["bucket",-3,-6.4,0],["bucket",-6,-1.2,0],
+		["bottle",-9,-6.8,0],["bottle",-3.2,0.8,0],
+		["barrel",-11,-0.6,0],["barrel",-10.2,-0.4,0],["barrel",-5,-6.8,0],["barrel",-7.5,-2.6,0],
+		["crate",-8.6,-1.6,15],["crate",-7.9,-1.7,-10],["crate",-4.6,-5.2,25],
+		["cooler",-9.4,-3.4,10],["cooler",-5.6,-4.2,0],
+		["chair",-6.4,-5.8,160],["chair",-3.6,-2.8,90],
+		["lamppost",-12.2,-7.2,0],["lamppost",-3.2,-7.2,0],
+		["bench",-8,-7.0,0],["duck",-7,-3.6,0],["duck",8,-5,0],
+		["crate",4.2,-6.8,20],["barrel",5,-3,0],["cooler",6.6,-6.4,0],["chair",11,-2,180],
+		["picnic_table",9.5,-4.5,90],["tent",11,6.8,45],["boat",7.5,6.2,90],
+		["crate",4.4,7.6,15],["barrel",11.8,4.8,0],
 	]},
-
-	{"name":"8 · Garden Spiral", "ground":Color(0.30,0.62,0.30), "stripe":Color(0.36,0.68,0.34),
-	 "zoneb":Color(0.85,0.75,0.55), "switch":Vector2(0,0), "plate":null, "birdhouse":false,
-	 "yard":Rect2(-13,-9,26,18), "start":Vector3(-11.5,0,7.5), "divider_x":8.0, "gate_z":6.0,
-	 "walls":[[-2,-6,16.0,0.9],[-9,0,0.9,11.0],[-2,5.5,13.0,0.9],[4,0.5,0.9,9.0],[-1,-2.5,9.0,0.9]],
-	 "wall_color":Color(0.18,0.42,0.18),
-	 "intro":"Spiral in to the target at the center, then out to the patio!",
+	{"name":"8 · Garden Spiral", "sub":"Spiral in to the target, then feast",
+	 "shape":[Rect2(-13,5,26,4), Rect2(-13,-9,4,14), Rect2(-13,-9,22,4), Rect2(5,-9,4,13),
+		Rect2(-6,1,15,4), Rect2(-6,-5,4,6), Rect2(-6,-5,9,4), Rect2(9,1,4,8)],
+	 "ground":Color(0.24,0.55,0.24), "stripe":Color(0.29,0.60,0.28), "zoneb":Color(0.85,0.75,0.55),
+	 "surround":Color(0.14,0.36,0.17), "sky":Color(0.56,0.80,0.90), "edge":Color(0.18,0.42,0.18),
+	 "switch":Vector2(-1.5,-3.0), "plate":null, "birdhouse":false,
+	 "start":Vector3(-11.5,0,7), "divider":[9.0,1.0,9.0,5.0], "walls":[],
+	 "wall_color":Color(0.18,0.42,0.18), "par":[240,4],
+	 "intro":"Spiral in to the target at the center — it opens the patio gate!",
 	 "layout":[
-		["apple",-11,5,0],["apple",-11.8,5.8,0],["apple",-5,7.8,0],["apple",5,7.8,0],
-		["duck",-8,7,0],["duck",2,-7.8,0],
-		["ball",-11,-2,0],["ball",-7,-7.8,0],
-		["pot",-11.5,0,0],["pot",-4,7.8,0],["pot",6,-7.8,0],
-		["bucket",-11,-5,0],["bucket",0,7.5,0],
-		["chair",-11,2.5,90],["chair",3,7.8,180],
-		["bench",-6,-7.8,0],["crate",-11,-7.5,15],
-		["bottle",-7,3,0],["mug",-6.5,3.2,0],
-		["cooler",-7.5,1,0],["barrel",5.5,3,0],
-		["umbrella",2.5,2.5,0],["campfire",-4,-0.5,0],
-		["crate",9.5,-6,20],["cooler",10,-2,0],["chair",11.5,2,180],
-		["picnic_table",10.5,-4,90],["tent",10.5,5.5,0],["barrel",11.5,0.5,0],["tree",11.5,-7.5,0],
+		["apple",-11,6.2,0],["apple",-11.8,7.2,0],["apple",-5,7.4,0],["apple",5,7.4,0],
+		["duck",-8,7,0],["duck",-11,-6,0],
+		["ball",-11,-2,0],["ball",-7,-7.4,0],
+		["pot",-11.2,0.5,0],["pot",-4,6.2,0],["pot",6,-7.4,0],
+		["bucket",-11,-4.6,0],["bucket",0,6.4,0],
+		["chair",-11,2.8,90],["chair",3,7.4,180],
+		["bench",-5,-7.6,0],["crate",-11,-7.6,15],
+		["bottle",-4,2.6,0],["mug",-3.4,3.4,0],["apple",1,-7.2,0],
+		["cooler",-1.5,2.8,0],["barrel",6.8,2.8,0],
+		["umbrella",2.5,3.0,0],["campfire",-4.2,-3.0,0],
+		["crate",10.2,2.2,20],["cooler",11,4.2,0],["chair",11.4,6.6,180],
+		["picnic_table",11,7.6,90],["tent",11,3.2,0],["barrel",10.2,5.6,0],["tree",6.8,-7.4,0],
 	]},
 ]
 var level_idx := 0
@@ -210,6 +235,7 @@ var hole_pos := Vector3(-5, 0, 0)
 var hole_r := 0.35
 var hole_target_r := 0.35
 var facing := Vector3(1, 0, 0)
+var hole_vel := Vector3.ZERO
 var aim_target := Vector3(4, 0, 0)   # where the catapult will land the snack
 var aim_ring: MeshInstance3D
 var ground_mats: Array = []
@@ -240,9 +266,23 @@ var win_panel: PanelContainer
 var win_label: Label
 var audio: Array = []
 var rng := RandomNumberGenerator.new()
+var saved_stars: Dictionary = {}
+func _load_save() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load("user://gulp_save.cfg") == OK:
+		for i in range(LEVELS.size()):
+			saved_stars[i] = int(cfg.get_value("stars", "level_%d" % i, 0))
+func _save_stars(stars: int) -> void:
+	if stars > int(saved_stars.get(level_idx, 0)):
+		saved_stars[level_idx] = stars
+	var cfg := ConfigFile.new()
+	for i in range(LEVELS.size()):
+		cfg.set_value("stars", "level_%d" % i, int(saved_stars.get(i, 0)))
+	cfg.save("user://gulp_save.cfg")
 
 func _ready() -> void:
 	rng.randomize()
+	_load_save()
 	if Engine.has_meta("gulp_level"):
 		level_idx = clampi(int(Engine.get_meta("gulp_level")), 0, LEVELS.size() - 1)
 	var args0 := OS.get_cmdline_user_args()
@@ -280,22 +320,76 @@ func _mat(c: Color, rough := 0.9) -> StandardMaterial3D:
 	m.roughness = rough
 	return m
 
-func _ground_mat(c: Color) -> ShaderMaterial:
+const PATTERNS := [0, 1, 2, 0, 0, 3, 4, 0]  # grass, tile, sand, pavement, planks
+func _ground_mat(c: Color, pattern_override := -1) -> ShaderMaterial:
 	var sh := Shader.new()
-	sh.code = "shader_type spatial;\nuniform vec4 albedo : source_color;\nuniform vec3 hole_pos;\nuniform float hole_r;\nvarying vec3 wp;\nvoid vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }\nvoid fragment() {\n if (distance(wp.xz, hole_pos.xz) < hole_r) discard;\n ALBEDO = albedo.rgb;\n ROUGHNESS = 0.95;\n}"
+	sh.code = """
+shader_type spatial;
+uniform vec4 albedo : source_color;
+uniform vec3 hole_pos;
+uniform float hole_r;
+uniform int pattern;
+varying vec3 wp;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	if (distance(wp.xz, hole_pos.xz) < hole_r) discard;
+	vec3 col = albedo.rgb;
+	vec2 g = wp.xz;
+	float n = hash(floor(g * 7.0));
+	float n2 = hash(floor(g * 23.0));
+	if (pattern == 0) {            // grass: two-tone speckle + blade flecks
+		col *= 0.90 + n * 0.18;
+		if (n2 > 0.86) col *= 1.22;
+		if (n2 < 0.10) col *= 0.78;
+	} else if (pattern == 1) {     // kitchen tile checker + grout
+		float chk = mod(floor(g.x) + floor(g.y), 2.0);
+		col *= 0.92 + chk * 0.13;
+		vec2 f = fract(g);
+		if (f.x < 0.045 || f.y < 0.045) col *= 0.72;
+		col *= 0.97 + n2 * 0.05;
+	} else if (pattern == 2) {     // sand: fine grain + ripple bands
+		col *= 0.94 + n2 * 0.11;
+		col *= 1.0 + sin(g.x * 2.4 + sin(g.y * 1.7) * 1.6) * 0.035;
+		if (n > 0.93) col *= 0.82;
+	} else if (pattern == 3) {     // pavement slabs + asphalt speckle
+		vec2 f = fract(g * 0.5);
+		if (f.x < 0.03 || f.y < 0.03) col *= 0.68;
+		col *= 0.92 + n2 * 0.14;
+	} else if (pattern == 5) {     // water: drifting wave bands + sparkle
+		float w = sin(g.x * 1.4 + TIME * 0.7 + sin(g.y * 1.1 - TIME * 0.5) * 2.0);
+		col *= 0.94 + w * 0.07;
+		if (hash(floor(g * 3.0) + floor(TIME * 1.5)) > 0.965) col *= 1.35;
+	} else if (pattern == 4) {     // dock planks: boards, gaps, grain
+		float board = floor(g.y * 1.6);
+		col *= 0.90 + hash(vec2(board, 3.7)) * 0.20;
+		float f = fract(g.y * 1.6);
+		if (f < 0.07) col *= 0.55;
+		col *= 0.96 + sin(g.x * 14.0 + board * 9.0) * 0.045;
+		float joint = fract(g.x * 0.34 + hash(vec2(board, 1.3)));
+		if (joint < 0.02) col *= 0.70;
+	}
+	// soft darkening right at the hole rim sells the depth
+	float d = distance(wp.xz, hole_pos.xz);
+	col *= mix(0.55, 1.0, smoothstep(hole_r, hole_r + 0.55, d));
+	ALBEDO = col;
+	ROUGHNESS = 0.95;
+}
+"""
 	var m := ShaderMaterial.new()
 	m.shader = sh
 	m.set_shader_parameter("albedo", c)
 	m.set_shader_parameter("hole_pos", hole_pos)
 	m.set_shader_parameter("hole_r", hole_r)
+	m.set_shader_parameter("pattern", pattern_override if pattern_override >= 0 else PATTERNS[level_idx])
 	ground_mats.append(m)
 	return m
 
-func _box(parent: Node, pos: Vector3, size: Vector3, c: Color, shadow := true, ground := false) -> MeshInstance3D:
+func _box(parent: Node, pos: Vector3, size: Vector3, c: Color, shadow := true, ground := false, pattern := -1) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = size
-	bm.material = _ground_mat(c) if ground else _mat(c)
+	bm.material = _ground_mat(c, pattern) if ground else _mat(c)
 	mi.mesh = bm
 	mi.position = pos
 	if not shadow:
@@ -317,8 +411,18 @@ func _static_box(pos: Vector3, size: Vector3) -> StaticBody3D:
 func _build_environment() -> void:
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.55, 0.78, 0.92)
+	env.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = L().sky.darkened(0.25)
+	sky_mat.sky_horizon_color = L().sky.lightened(0.35)
+	sky_mat.ground_bottom_color = L().surround.darkened(0.3)
+	sky_mat.ground_horizon_color = L().sky.lightened(0.2)
+	sky.sky_material = sky_mat
+	env.sky = sky
+	env.fog_enabled = true
+	env.fog_light_color = L().sky.lightened(0.3)
+	env.fog_density = 0.0022
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.75, 0.82, 0.95)
 	env.ambient_light_energy = 0.45
@@ -330,7 +434,8 @@ func _build_environment() -> void:
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)
-	sun.light_energy = 1.15
+	sun.light_energy = 1.25
+	sun.light_color = Color(1.0, 0.96, 0.88)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 60.0
 	add_child(sun)
@@ -340,19 +445,41 @@ func _build_environment() -> void:
 	_update_camera(1.0)
 
 func yard() -> Rect2:
-	return L().get("yard", YARD)
+	var r: Rect2 = L().shape[0]
+	for q in L().shape:
+		r = r.merge(q)
+	return r
+
+func in_shape(x: float, z: float, margin := 0.0) -> bool:
+	for q in L().shape:
+		if x >= q.position.x + margin and x <= q.end.x - margin and z >= q.position.y + margin and z <= q.end.y - margin:
+			return true
+	return false
 
 func _build_yard() -> void:
 	var yd := yard()
 	var cx := yd.position.x + yd.size.x / 2.0
 	var cz := yd.position.y + yd.size.y / 2.0
-	_box(self, Vector3(cx, -0.26, cz), Vector3(yd.size.x + 3, 0.5, yd.size.y + 3), L().ground, false, true)
-	var dx0: float = L().get("divider_x", DIVIDER_X)
-	_box(self, Vector3((dx0 + yd.end.x) / 2.0, -0.005, cz), Vector3(yd.end.x - dx0, 0.03, yd.size.y - 1.4), L().zoneb, false, true)
-	# checker mow stripes
-	var stripes := int(yd.size.x / 3.5)
-	for i in range(stripes):
-		_box(self, Vector3(yd.position.x + 1.25 + i * 3.5, -0.008, cz), Vector3(1.75, 0.02, yd.size.y + 0.4), L().stripe, false, true)
+	# the world beyond the edge: pond / bay / harbor water / dark floor
+	_box(self, Vector3(cx, -0.85, cz), Vector3(90, 0.5, 70), L().surround, false, true, 5)
+	# footprint ground: one slab per shape rect, with a darker skirt so the
+	# level reads as a raised diorama island, whatever its outline
+	for q in L().shape:
+		var qcx: float = q.position.x + q.size.x / 2.0
+		var qcz: float = q.position.y + q.size.y / 2.0
+		_box(self, Vector3(qcx, -0.38, qcz), Vector3(q.size.x + 0.35, 0.62, q.size.y + 0.35), L().edge.darkened(0.15), false, true)
+		_box(self, Vector3(qcx, -0.13, qcz), Vector3(q.size.x, 0.26, q.size.y), L().ground, false, true)
+		# mow / plank stripes clipped to this rect
+		var n := int(q.size.x / 3.5)
+		for i in range(n):
+			_box(self, Vector3(q.position.x + 1.25 + i * 3.5, 0.004, qcz), Vector3(1.75, 0.012, q.size.y - 0.15), L().stripe, false, true)
+	# zone B tint: everything past the divider
+	var div: Array = L().divider
+	for q in L().shape:
+		if q.end.x > div[0]:
+			var zx0: float = maxf(q.position.x, div[0])
+			_box(self, Vector3((zx0 + q.end.x) / 2.0, 0.008, q.position.y + q.size.y / 2.0),
+				Vector3(q.end.x - zx0, 0.014, q.size.y - 0.3), L().zoneb, false, true)
 	# ground collision: 4 slabs + 4 corner fillers that track the hole,
 	# leaving a real opening props can tip, bridge and fall into
 	for i in range(8):
@@ -365,56 +492,166 @@ func _build_yard() -> void:
 		add_child(sb)
 		ground_slabs.append(sb)
 	_update_ground_slabs()
-	# perimeter + divider fences from Blender panels
-	var fence_scene: PackedScene = load("res://assets/fence_panel.glb")
-	var place := func(x: float, z: float, rot: float) -> void:
-		var f: Node3D = fence_scene.instantiate()
-		f.position = Vector3(x, 0, z)
-		f.rotation.y = rot
-		add_child(f)
-	var yd2 := yard()
-	var nx := int(yd2.size.x / 2.0)
-	for i in range(nx):
-		var x := yd2.position.x + 1.0 + i * 2.0
-		place.call(x, yd2.position.y, 0.0)
-		place.call(x, yd2.end.y, 0.0)
-	var nz := int(yd2.size.y / 2.0)
-	for i in range(nz):
-		var z := yd2.position.y + 1.0 + i * 2.0
-		place.call(yd2.position.x, z, PI / 2)
-		place.call(yd2.end.x, z, PI / 2)
-	# divider with gate gap (position varies per level)
-	var dx: float = L().get("divider_x", DIVIDER_X)
-	var gz: float = L().get("gate_z", 0.0)
-	for i in range(int(yard().size.y / 2.0)):
-		var z := yard().position.y + 1.0 + i * 2.0
-		if absf(z - gz) > 1.6:
-			place.call(dx, z, PI / 2)
-	place.call(dx, gz - 1.55, PI / 2)
-	place.call(dx, gz + 1.55, PI / 2)
-	gate_node = Node3D.new()
-	gate_node.position = Vector3(dx, 0, gz - GATE_HALF)
+	_build_boundary()
+	_build_divider()
 	# interior walls: counters / piers / stalls / hedges
 	var wall_h: float = L().get("wall_h", 1.1)
 	for w in L().get("walls", []):
 		_box(self, Vector3(w[0], wall_h / 2.0, w[1]), Vector3(w[2], wall_h, w[3]), L().get("wall_color", Color(0.5,0.4,0.3)))
+		_box(self, Vector3(w[0], wall_h + 0.05, w[1]), Vector3(w[2] + 0.15, 0.1, w[3] + 0.15), L().get("wall_color", Color(0.5,0.4,0.3)).lightened(0.18))
 		_static_box(Vector3(w[0], 0.55, w[1]), Vector3(w[2], 1.1, w[3]))
+	_build_decor()
+
+func _build_boundary() -> void:
+	# curb + fence posts along every exposed footprint edge (1m cells)
+	var cells := {}
+	for q in L().shape:
+		var x0 := int(floor(q.position.x))
+		var x1 := int(ceil(q.end.x))
+		var z0 := int(floor(q.position.y))
+		var z1 := int(ceil(q.end.y))
+		for ix in range(x0, x1):
+			for iz in range(z0, z1):
+				if in_shape(ix + 0.5, iz + 0.5):
+					cells[Vector2i(ix, iz)] = true
+	var fence_scene: PackedScene = load("res://assets/fence_panel.glb")
+	var post_every := 0
+	for c in cells:
+		var dirs := [Vector2i(1,0), Vector2i(-1,0), Vector2i(0,1), Vector2i(0,-1)]
+		for d in dirs:
+			if cells.has(c + d):
+				continue
+			var ex: float = c.x + 0.5 + d.x * 0.5
+			var ez: float = c.y + 0.5 + d.y * 0.5
+			var horiz: bool = d.y != 0
+			_box(self, Vector3(ex, 0.14, ez), Vector3(1.04, 0.28, 0.22) if horiz else Vector3(0.22, 0.28, 1.04), L().edge)
+			post_every += 1
+			if post_every % 3 == 0:
+				var f: Node3D = fence_scene.instantiate()
+				f.position = Vector3(ex, 0, ez)
+				f.rotation.y = 0.0 if horiz else PI / 2
+				f.scale = Vector3(0.55, 0.8, 0.55)
+				add_child(f)
+
+func _build_divider() -> void:
+	var div: Array = L().divider
+	var dx: float = div[0]
+	var gz: float = div[3]
+	var fence_scene: PackedScene = load("res://assets/fence_panel.glb")
+	var z := float(div[1]) + 0.5
+	while z < float(div[2]):
+		if absf(z - gz) > 1.5:
+			var f: Node3D = fence_scene.instantiate()
+			f.position = Vector3(dx, 0, z)
+			f.rotation.y = PI / 2
+			add_child(f)
+			_static_box(Vector3(dx, 0.55, z), Vector3(0.25, 1.1, 1.05))
+		z += 1.0
+	gate_node = Node3D.new()
+	gate_node.position = Vector3(dx, 0, gz - GATE_HALF)
 	add_child(gate_node)
 	var gate_panel: Node3D = fence_scene.instantiate()
 	gate_panel.scale = Vector3(1.1, 1.0, 1.0)
 	gate_panel.position = Vector3(0, 0, GATE_HALF)
 	gate_panel.rotation.y = PI / 2
 	gate_node.add_child(gate_panel)
-	# a few decorative bushes outside the fence line
-	for p in [Vector3(-11, 0, -4), Vector3(11, 0, 3), Vector3(-4, 0, -8.2), Vector3(5, 0, 8.2), Vector3(11, 0, -6)]:
-		var b := MeshInstance3D.new()
+	# gate posts with gold caps so the locked gate reads at a glance
+	for sgn in [-1.0, 1.0]:
+		_box(self, Vector3(dx, 0.75, gz + sgn * (GATE_HALF + 0.12)), Vector3(0.3, 1.5, 0.3), L().edge.darkened(0.1))
+		var cap := MeshInstance3D.new()
 		var sm := SphereMesh.new()
-		sm.radius = 0.9
-		sm.height = 1.5
-		sm.material = _mat(Color(0.20, 0.48, 0.22))
-		b.mesh = sm
-		b.position = p + Vector3(0, 0.65, 0)
-		add_child(b)
+		sm.radius = 0.22
+		sm.height = 0.44
+		sm.material = _mat(Color(1.0, 0.78, 0.25), 0.35)
+		cap.mesh = sm
+		cap.position = Vector3(dx, 1.62, gz + sgn * (GATE_HALF + 0.12))
+		add_child(cap)
+
+var clouds: Array = []
+func _build_decor() -> void:
+	# deterministic scatter: flowers / tufts / pebbles inside, trees outside
+	var drng := RandomNumberGenerator.new()
+	drng.seed = 1234 + level_idx * 777
+	var yd := yard()
+	var placed := 0
+	var tries := 0
+	while placed < 70 and tries < 600:
+		tries += 1
+		var x := drng.randf_range(yd.position.x + 0.4, yd.end.x - 0.4)
+		var z := drng.randf_range(yd.position.y + 0.4, yd.end.y - 0.4)
+		if not in_shape(x, z, 0.35):
+			continue
+		placed += 1
+		var kind := drng.randi_range(0, 2)
+		var mi := MeshInstance3D.new()
+		if kind == 0:
+			var sm := SphereMesh.new()
+			sm.radius = 0.09
+			sm.height = 0.18
+			sm.material = _mat([Color(1,0.55,0.65), Color(1,0.85,0.35), Color(0.95,0.95,1.0)][drng.randi_range(0,2)], 0.6)
+			mi.mesh = sm
+			mi.position = Vector3(x, 0.14, z)
+		elif kind == 1:
+			var cm := CylinderMesh.new()
+			cm.top_radius = 0.01
+			cm.bottom_radius = 0.11
+			cm.height = 0.34
+			cm.material = _mat(L().ground.darkened(0.25), 1.0)
+			mi.mesh = cm
+			mi.position = Vector3(x, 0.17, z)
+		else:
+			var sm2 := SphereMesh.new()
+			sm2.radius = drng.randf_range(0.08, 0.16)
+			sm2.height = sm2.radius * 1.2
+			sm2.material = _mat(Color(0.62, 0.60, 0.56), 1.0)
+			mi.mesh = sm2
+			mi.position = Vector3(x, 0.05, z)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+	# backdrop trees / bushes beyond the edge + drifting clouds
+	for i in range(14):
+		var ang := drng.randf() * TAU
+		var rad := drng.randf_range(0.62, 0.85)
+		var px: float = yd.position.x + yd.size.x / 2.0 + cos(ang) * yd.size.x * rad
+		var pz: float = yd.position.y + yd.size.y / 2.0 + sin(ang) * yd.size.y * rad
+		if in_shape(px, pz, -1.5):
+			continue
+		var trunk := MeshInstance3D.new()
+		var tm := CylinderMesh.new()
+		tm.top_radius = 0.16
+		tm.bottom_radius = 0.22
+		tm.height = 1.6
+		tm.material = _mat(Color(0.42, 0.28, 0.16))
+		trunk.mesh = tm
+		trunk.position = Vector3(px, 0.2, pz)
+		add_child(trunk)
+		var canopy := MeshInstance3D.new()
+		var cm2 := SphereMesh.new()
+		cm2.radius = drng.randf_range(0.8, 1.3)
+		cm2.height = cm2.radius * 1.7
+		cm2.material = _mat(Color(0.16, 0.44, 0.20))
+		canopy.mesh = cm2
+		canopy.position = Vector3(px, 1.9, pz)
+		add_child(canopy)
+	for i in range(7):
+		var cloud := Node3D.new()
+		for j in range(3):
+			var puff := MeshInstance3D.new()
+			var pm := SphereMesh.new()
+			pm.radius = drng.randf_range(1.2, 2.2)
+			pm.height = pm.radius * 0.9
+			var pmat := StandardMaterial3D.new()
+			pmat.albedo_color = Color(1, 1, 1, 0.85)
+			pmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			pmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			pm.material = pmat
+			puff.mesh = pm
+			puff.position = Vector3(j * 1.6 - 1.6, drng.randf_range(-0.2, 0.3), drng.randf_range(-0.5, 0.5))
+			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			cloud.add_child(puff)
+		cloud.position = Vector3(drng.randf_range(yd.position.x - 6, yd.end.x + 6), drng.randf_range(11, 15), drng.randf_range(yd.position.y - 8, yd.position.y + 2))
+		add_child(cloud)
+		clouds.append(cloud)
 
 func _build_hole() -> void:
 	hole_node = Node3D.new()
@@ -534,7 +771,7 @@ func _spawn_prop(type: String, pos: Vector3, rot_y: float) -> Dictionary:
 	mesh.position.y = -TYPES[type][2].y / 2.0
 	body.add_child(mesh)
 	add_child(body)
-	var p := {"body": body, "type": type, "state": "idle", "t": 0.0, "home_y": body.position.y, "seed": randf() * 10.0}
+	var p := {"body": body, "type": type, "state": "idle", "t": 0.0, "home_y": body.position.y, "home_xz": Vector2(pos.x, pos.z), "seed": randf() * 10.0}
 	body.set_meta("prop", p)
 	props.append(p)
 	return p
@@ -589,98 +826,205 @@ func _open_gate(msg: String) -> void:
 		return
 	gate_open = true
 	_play("ding")
+	_play("sparkle")
+	_burst(gate_node.position + Vector3(0, 1.2, GATE_HALF), 42, 3.6)
 	_set_hint(msg)
 	hint_stage = 4
 	var tw := create_tween()
 	tw.tween_property(gate_node, "rotation:y", deg_to_rad(-105), 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
+var hud_time: Label
+func _style_btn(b: Button, bg: Color) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.corner_radius_top_left = 12
+	sb.corner_radius_top_right = 12
+	sb.corner_radius_bottom_left = 12
+	sb.corner_radius_bottom_right = 12
+	sb.content_margin_left = 9
+	sb.content_margin_right = 9
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
+	b.add_theme_stylebox_override("normal", sb)
+	var hov := sb.duplicate()
+	hov.bg_color = bg.lightened(0.15)
+	b.add_theme_stylebox_override("hover", hov)
+	b.add_theme_stylebox_override("pressed", hov)
+	b.add_theme_color_override("font_color", Color.WHITE)
+	b.add_theme_color_override("font_hover_color", Color.WHITE)
+
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	var bar := PanelContainer.new()
+	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	bar.offset_left = 12
+	bar.offset_top = 10
+	bar.offset_right = -12
+	var bar_sb := StyleBoxFlat.new()
+	bar_sb.bg_color = Color(0.08, 0.10, 0.14, 0.55)
+	bar_sb.corner_radius_top_left = 16
+	bar_sb.corner_radius_top_right = 16
+	bar_sb.corner_radius_bottom_left = 16
+	bar_sb.corner_radius_bottom_right = 16
+	bar_sb.content_margin_left = 16
+	bar_sb.content_margin_right = 16
+	bar_sb.content_margin_top = 8
+	bar_sb.content_margin_bottom = 8
+	bar.add_theme_stylebox_override("panel", bar_sb)
+	layer.add_child(bar)
 	var top := HBoxContainer.new()
-	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top.offset_left = 16
-	top.offset_top = 10
-	top.offset_right = -16
-	top.add_theme_constant_override("separation", 18)
-	layer.add_child(top)
+	top.add_theme_constant_override("separation", 9)
+	bar.add_child(top)
 	var title := Label.new()
-	title.text = "GULP!  " + L().name
-	title.add_theme_font_size_override("font_size", 34)
+	title.text = "GULP!"
+	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
 	top.add_child(title)
+	var lvl := Label.new()
+	lvl.text = L().name + "\n" + L().sub
+	lvl.add_theme_font_size_override("font_size", 15)
+	lvl.add_theme_color_override("font_color", Color.WHITE)
+	top.add_child(lvl)
 	for i in range(LEVELS.size()):
 		var lb := Button.new()
-		lb.text = str(i + 1)
-		lb.disabled = i == level_idx
+		var st: int = int(saved_stars.get(i, 0))
+		lb.text = str(i + 1) + ("★".repeat(st) if st > 0 else "")
+		lb.tooltip_text = LEVELS[i].name
+		lb.add_theme_font_size_override("font_size", 16)
+		_style_btn(lb, Color(0.95, 0.55, 0.15) if i == level_idx else Color(0.25, 0.32, 0.42, 0.9))
 		lb.pressed.connect(func() -> void:
 			Engine.set_meta("gulp_level", i)
 			get_tree().reload_current_scene())
 		top.add_child(lb)
 	hud_count = Label.new()
-	hud_count.add_theme_font_size_override("font_size", 26)
+	hud_count.add_theme_font_size_override("font_size", 24)
+	hud_count.add_theme_color_override("font_color", Color.WHITE)
 	top.add_child(hud_count)
+	var size_vb := VBoxContainer.new()
+	var size_cap := Label.new()
+	size_cap.text = "HOLE SIZE"
+	size_cap.add_theme_font_size_override("font_size", 12)
+	size_cap.add_theme_color_override("font_color", Color(1, 1, 1, 0.75))
+	size_vb.add_child(size_cap)
 	hud_size = ProgressBar.new()
-	hud_size.custom_minimum_size = Vector2(220, 26)
+	hud_size.custom_minimum_size = Vector2(130, 18)
 	hud_size.max_value = 2.3
 	hud_size.show_percentage = false
-	top.add_child(hud_size)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(1.0, 0.72, 0.20)
+	fill.corner_radius_top_left = 8
+	fill.corner_radius_top_right = 8
+	fill.corner_radius_bottom_left = 8
+	fill.corner_radius_bottom_right = 8
+	hud_size.add_theme_stylebox_override("fill", fill)
+	size_vb.add_child(hud_size)
+	top.add_child(size_vb)
+	hud_time = Label.new()
+	hud_time.add_theme_font_size_override("font_size", 20)
+	hud_time.add_theme_color_override("font_color", Color(1, 1, 1, 0.9))
+	top.add_child(hud_time)
 	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
 	var reset := Button.new()
 	reset.text = "↺ Reset"
-	reset.add_theme_font_size_override("font_size", 24)
+	reset.add_theme_font_size_override("font_size", 22)
+	_style_btn(reset, Color(0.25, 0.32, 0.42, 0.9))
 	reset.pressed.connect(func() -> void: get_tree().reload_current_scene())
 	top.add_child(reset)
 	hud_hint = Label.new()
 	hud_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	hud_hint.offset_left = -500
-	hud_hint.offset_right = 500
-	hud_hint.offset_top = -64
+	hud_hint.offset_left = -560
+	hud_hint.offset_right = 560
+	hud_hint.offset_top = -66
 	hud_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hud_hint.add_theme_font_size_override("font_size", 26)
-	hud_hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	hud_hint.add_theme_font_size_override("font_size", 27)
+	hud_hint.add_theme_color_override("font_color", Color.WHITE)
+	hud_hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
 	hud_hint.add_theme_constant_override("shadow_offset_x", 2)
 	hud_hint.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(hud_hint)
 	var eject := Button.new()
-	eject.text = "EJECT"
+	eject.text = "EJECT ⤴"
 	eject.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	eject.offset_left = -210
+	eject.offset_left = -230
 	eject.offset_right = -24
-	eject.offset_top = -110
+	eject.offset_top = -116
 	eject.offset_bottom = -30
-	eject.add_theme_font_size_override("font_size", 30)
+	eject.add_theme_font_size_override("font_size", 32)
+	_style_btn(eject, Color(0.90, 0.35, 0.20))
 	eject.pressed.connect(_eject)
 	layer.add_child(eject)
+	# intro title card that fades away
+	var card := PanelContainer.new()
+	card.set_anchors_preset(Control.PRESET_CENTER)
+	card.offset_left = -330
+	card.offset_right = 330
+	card.offset_top = -165
+	card.offset_bottom = -55
+	var card_sb := StyleBoxFlat.new()
+	card_sb.bg_color = Color(0.08, 0.10, 0.14, 0.72)
+	card_sb.corner_radius_top_left = 22
+	card_sb.corner_radius_top_right = 22
+	card_sb.corner_radius_bottom_left = 22
+	card_sb.corner_radius_bottom_right = 22
+	card_sb.content_margin_top = 18
+	card_sb.content_margin_bottom = 18
+	card.add_theme_stylebox_override("panel", card_sb)
+	layer.add_child(card)
+	var card_label := Label.new()
+	card_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card_label.add_theme_font_size_override("font_size", 34)
+	card_label.add_theme_color_override("font_color", Color.WHITE)
+	card_label.text = L().name + "\n" + L().sub
+	card.add_child(card_label)
+	var fade := create_tween()
+	fade.tween_interval(1.7)
+	fade.tween_property(card, "modulate:a", 0.0, 0.8)
+	fade.tween_callback(card.queue_free)
+	# win panel
 	win_panel = PanelContainer.new()
 	win_panel.set_anchors_preset(Control.PRESET_CENTER)
-	win_panel.offset_left = -260
-	win_panel.offset_right = 260
-	win_panel.offset_top = -150
-	win_panel.offset_bottom = 150
+	win_panel.offset_left = -280
+	win_panel.offset_right = 280
+	win_panel.offset_top = -190
+	win_panel.offset_bottom = 190
 	win_panel.visible = false
+	var win_sb := StyleBoxFlat.new()
+	win_sb.bg_color = Color(0.08, 0.10, 0.14, 0.88)
+	win_sb.corner_radius_top_left = 24
+	win_sb.corner_radius_top_right = 24
+	win_sb.corner_radius_bottom_left = 24
+	win_sb.corner_radius_bottom_right = 24
+	win_sb.content_margin_left = 28
+	win_sb.content_margin_right = 28
+	win_sb.content_margin_top = 24
+	win_sb.content_margin_bottom = 24
+	win_panel.add_theme_stylebox_override("panel", win_sb)
 	layer.add_child(win_panel)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 16)
 	win_panel.add_child(vb)
 	win_label = Label.new()
 	win_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	win_label.add_theme_font_size_override("font_size", 32)
+	win_label.add_theme_font_size_override("font_size", 34)
+	win_label.add_theme_color_override("font_color", Color.WHITE)
 	vb.add_child(win_label)
-	var again := Button.new()
-	again.text = "Play again"
-	again.add_theme_font_size_override("font_size", 28)
-	again.pressed.connect(func() -> void: get_tree().reload_current_scene())
-	vb.add_child(again)
 	if level_idx < LEVELS.size() - 1:
 		var nxt := Button.new()
 		nxt.text = "Next level ▸"
-		nxt.add_theme_font_size_override("font_size", 32)
+		nxt.add_theme_font_size_override("font_size", 34)
+		_style_btn(nxt, Color(0.20, 0.65, 0.30))
 		nxt.pressed.connect(func() -> void:
 			Engine.set_meta("gulp_level", level_idx + 1)
 			get_tree().reload_current_scene())
 		vb.add_child(nxt)
+	var again := Button.new()
+	again.text = "Play again"
+	again.add_theme_font_size_override("font_size", 28)
+	_style_btn(again, Color(0.25, 0.32, 0.42))
+	again.pressed.connect(func() -> void: get_tree().reload_current_scene())
+	vb.add_child(again)
 
 func _build_audio() -> void:
 	for i in range(6):
@@ -785,10 +1129,16 @@ func _physics_process(delta: float) -> void:
 	if won:
 		return
 	elapsed += delta
+	for c in clouds:
+		c.position.x += delta * 0.35
+		if c.position.x > yard().end.x + 14:
+			c.position.x = yard().position.x - 14
 	_move_hole(delta)
 	hole_r = lerpf(hole_r, hole_target_r, minf(1.0, delta * 5.0))
 	_apply_hole_transform()
 	_update_aim(delta)
+	if hud_time:
+		hud_time.text = "%d:%02d" % [int(elapsed) / 60, int(elapsed) % 60]
 	_update_props(delta)
 	_update_camera(delta)
 
@@ -815,24 +1165,32 @@ func _move_hole(delta: float) -> void:
 		to.y = 0
 		if to.length() > 0.25:
 			vel = to.normalized() * minf(speed, to.length() * 4.0)
+	vel = hole_vel.lerp(vel, minf(1.0, delta * 9.0))
+	hole_vel = vel
 	if vel.length() > 0.1:
 		facing = vel.normalized()
 	var prev := hole_pos
 	hole_pos += vel * delta
-	# yard bounds (shrink as hole grows)
-	var m := hole_r * 0.55
-	hole_pos.x = clampf(hole_pos.x, yard().position.x + m, yard().end.x - m)
-	hole_pos.z = clampf(hole_pos.z, yard().position.y + m, yard().end.y - m)
-	# divider fence / gate
-	var dx2: float = L().get("divider_x", DIVIDER_X)
-	var gz2: float = L().get("gate_z", 0.0)
-	if (prev.x - dx2) * (hole_pos.x - dx2) < 0.0:
-		if not gate_open or absf(hole_pos.z - gz2) > GATE_HALF - m * 0.4:
-			hole_pos.x = dx2 + signf(prev.x - dx2) * 0.01
-			if not gate_open and hint_stage < 3:
-				_set_hint("Gate's locked — catapult a snack at the target!" if L().switch != null else "Gate's locked — something heavy on the red plate!")
-				hint_stage = 3
-
+	# footprint bounds: slide along edges instead of sticking
+	var m := hole_r * 0.38
+	if not in_shape(hole_pos.x, hole_pos.z, m):
+		if in_shape(hole_pos.x, prev.z, m):
+			hole_pos.z = prev.z
+		elif in_shape(prev.x, hole_pos.z, m):
+			hole_pos.x = prev.x
+		else:
+			hole_pos = prev
+	# divider fence / gate (segment only)
+	var div: Array = L().divider
+	var dx2: float = div[0]
+	var gz2: float = div[3]
+	if hole_pos.z > float(div[1]) - 0.2 and hole_pos.z < float(div[2]) + 0.2:
+		if (prev.x - dx2) * (hole_pos.x - dx2) < 0.0:
+			if not gate_open or absf(hole_pos.z - gz2) > GATE_HALF - m * 0.4:
+				hole_pos.x = dx2 + signf(prev.x - dx2) * 0.01
+				if not gate_open and hint_stage < 3:
+					_set_hint("Gate's locked — catapult a snack at the target!" if L().switch != null else "Gate's locked — something heavy on the red plate!")
+					hint_stage = 3
 	# interior walls block the hole (circle vs box push-out)
 	for w in L().get("walls", []):
 		var hx: float = float(w[2]) / 2.0 + m
@@ -855,6 +1213,21 @@ func _update_props(delta: float) -> void:
 					break
 	for p in props:
 		var body: RigidBody3D = p.body
+		if p.state in ["idle", "projectile"] and body.position.y > -0.4:
+			var outside: bool = not in_shape(body.position.x, body.position.z, -0.15)
+			if outside and body.collision_mask != 2:
+				body.collision_mask = 2  # over the void: no floor
+				body.sleeping = false
+			elif not outside and body.collision_mask == 2 and p.state == "idle":
+				body.collision_mask = 1 | 2
+		if p.state == "idle" and body.position.y < -3.0:
+			# splashed into the surround: wash back to its home spot
+			body.position = Vector3(p.home_xz.x, p.home_y + 0.4, p.home_xz.y)
+			body.linear_velocity = Vector3.ZERO
+			body.angular_velocity = Vector3.ZERO
+			body.collision_mask = 1 | 2
+			_play("pop", 0.7)
+			_set_hint("Splash! It washed back ashore.")
 		if p.type == "duck" and p.state == "idle" and body.position.y > -0.2:
 			var away := body.position - hole_pos
 			away.y = 0
@@ -886,10 +1259,13 @@ func _update_props(delta: float) -> void:
 				var want_yaw := atan2(-steered.z, steered.x)
 				body.rotation.y = lerp_angle(body.rotation.y, want_yaw, minf(1.0, delta * 4.0))
 			body.angular_velocity = Vector3.ZERO
-			# ducks respect fences and walls: clamp inside yard, push out of walls
-			var yd := yard()
-			body.position.x = clampf(body.position.x, yd.position.x + 0.5, yd.end.x - 0.5)
-			body.position.z = clampf(body.position.z, yd.position.y + 0.5, yd.end.y - 0.5)
+			# ducks respect the footprint edge and walls
+			if not in_shape(body.position.x, body.position.z, 0.45):
+				body.linear_velocity.x = -body.linear_velocity.x * 0.6
+				body.linear_velocity.z = -body.linear_velocity.z * 0.6
+				var to_c := (yard().get_center() - Vector2(body.position.x, body.position.z)).normalized()
+				body.position.x += to_c.x * 0.12
+				body.position.z += to_c.y * 0.12
 			for w in L().get("walls", []):
 				var hx: float = float(w[2]) / 2.0 + 0.45
 				var hz: float = float(w[3]) / 2.0 + 0.45
@@ -906,13 +1282,29 @@ func _update_props(delta: float) -> void:
 				# long things bridge and get stuck, gravity decides
 				if body.position.y < -0.55:
 					_finish_eat(p)
-				elif TYPES[p.type][0] <= hole_r * 1.0 and Vector2(body.position.x - hole_pos.x, body.position.z - hole_pos.z).length() < hole_r * 0.70 and body.position.y < p.home_y + 0.05:
+				elif TYPES[p.type][0] <= hole_r * 1.0 and Vector2(body.position.x - hole_pos.x, body.position.z - hole_pos.z).length() < hole_r * 0.95 and body.position.y < p.home_y + 0.35:
 					# fits and centered but bridging (long things): nose it in
 					body.sleeping = false
 					var cs: Vector3 = TYPES[p.type][2]
-					if maxf(cs.x, cs.z) > hole_r * 2.0:
-						body.apply_torque(Vector3(1, 0, 0.35).normalized() * body.mass * 2.6)
-					body.apply_central_force(Vector3(0, -body.mass * 18.0, 0))
+					if maxf(cs.x, cs.z) > hole_r * 2.0 or cs.y > hole_r * 2.0:
+						# long prop bridging the hole: shove one end down
+						# (offset force along its long axis) so it tips in
+						var long_axis: Vector3 = body.global_transform.basis.y
+						if cs.x >= cs.y and cs.x >= cs.z:
+							long_axis = body.global_transform.basis.x
+						elif cs.z >= cs.y:
+							long_axis = body.global_transform.basis.z
+						var half_len: float = maxf(cs.x, maxf(cs.y, cs.z)) * 0.38
+						body.apply_force(Vector3(0, -body.mass * 40.0, 0), long_axis * half_len)
+						body.apply_force(Vector3(0, body.mass * 30.0, 0), -long_axis * half_len)
+						# velocity assist: rotate the long axis down into the hole
+						var la := long_axis
+						la.y = 0
+						if la.length() > 0.2:
+							var tip_axis := Vector3(la.z, 0, -la.x).normalized()
+							body.angular_velocity = body.angular_velocity.lerp(tip_axis * 2.2, 0.25)
+						body.linear_velocity.y = minf(body.linear_velocity.y, -1.6)
+					body.apply_central_force(Vector3(0, -body.mass * 26.0, 0))
 				elif body.position.y < p.home_y + 0.05 and Vector2(body.position.x - hole_pos.x, body.position.z - hole_pos.z).length() < hole_r + maxf(TYPES[p.type][2].x, TYPES[p.type][2].z) * 0.5:
 					# edge tipping: hole edge under part of the prop (a table
 					# leg, a ball's curve) — that side loses support and drops
@@ -954,8 +1346,15 @@ func _update_props(delta: float) -> void:
 				p.t += delta
 				if p.t > 0.35 and body.collision_mask == 0:
 					body.collision_mask = 1 | 2
-				if p.t > 0.5 and body.position.y < -0.55:
+				if p.t > 0.5 and body.position.y < -0.55 and in_shape(body.position.x, body.position.z, -0.15):
 					_finish_eat(p)
+				elif body.position.y < -3.0:
+					body.freeze = true
+					body.visible = false
+					body.position = Vector3(0, -50, 0)
+					p.state = "stored"
+					stored.append(p)
+					_set_hint("Splash! Snack returned to your belly.")
 				elif p.t > 5.0 and body.linear_velocity.length() < 0.6:
 					# poof back into storage so you can never soft-lock
 					body.freeze = true
@@ -1005,7 +1404,17 @@ func _finish_eat(p: Dictionary) -> void:
 	p.body.position = Vector3(0, -50, 0)
 	stored.append(p)
 	eaten_count += 1
-	hole_target_r += TYPES[p.type][1] * 0.42  # Jordan mode: slower growth
+	hole_target_r += TYPES[p.type][1] * 0.46  # Jordan mode: slower growth
+	var big: float = clampf(TYPES[p.type][0], 0.1, 1.6)
+	_play("gulp", clampf(1.5 - big * 0.55, 0.55, 1.45))
+	if big > 0.7:
+		cam_shake = 0.10 + big * 0.08
+		_play("thud", 0.9)
+	_burst(hole_pos + Vector3(0, 0.25, 0), int(10 + big * 22), 1.6 + big * 2.2)
+	_popup(hole_pos + Vector3(0, 1.0, 0), "+%.2f" % (TYPES[p.type][1] * 0.46))
+	var rim_tw := create_tween()
+	rim_tw.tween_property(hole_rim, "scale", Vector3(hole_r * 1.18, 0.55, hole_r * 1.18), 0.10)
+	rim_tw.tween_property(hole_rim, "scale", Vector3(hole_r, 0.35, hole_r), 0.28).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	if hint_stage == 0:
 		_set_hint("Aim with mouse / right stick / tap, then EJECT!")
 		hint_stage = 1
@@ -1021,6 +1430,51 @@ func _finish_eat(p: Dictionary) -> void:
 	if props.all(func(q): return q.state == "stored"):
 		eaten_count = props.size()
 		_win()
+
+func _burst(pos: Vector3, amount: int, speed: float) -> void:
+	var fx := CPUParticles3D.new()
+	fx.amount = amount
+	fx.lifetime = 0.65
+	fx.one_shot = true
+	fx.explosiveness = 0.92
+	fx.direction = Vector3(0, 1, 0)
+	fx.spread = 55.0
+	fx.initial_velocity_min = speed * 0.6
+	fx.initial_velocity_max = speed
+	fx.gravity = Vector3(0, -7.5, 0)
+	fx.scale_amount_min = 0.05
+	fx.scale_amount_max = 0.11
+	fx.color = Color(1.0, 0.80, 0.35)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.14, 0.14)
+	var qm := StandardMaterial3D.new()
+	qm.albedo_color = Color(1.0, 0.80, 0.35)
+	qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	qm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	quad.material = qm
+	fx.mesh = quad
+	fx.position = pos
+	add_child(fx)
+	fx.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(fx.queue_free)
+
+func _popup(pos: Vector3, text: String) -> void:
+	var lb := Label3D.new()
+	lb.text = text
+	lb.font_size = 64
+	lb.pixel_size = 0.006
+	lb.modulate = Color(1.0, 0.88, 0.40)
+	lb.outline_size = 10
+	lb.outline_modulate = Color(0, 0, 0, 0.55)
+	lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lb.no_depth_test = true
+	lb.position = pos
+	add_child(lb)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(lb, "position:y", pos.y + 1.1, 0.85).set_ease(Tween.EASE_OUT)
+	tw.tween_property(lb, "modulate:a", 0.0, 0.85).set_delay(0.15)
+	tw.chain().tween_callback(lb.queue_free)
 
 func _eject() -> void:
 	if won:
@@ -1064,12 +1518,22 @@ func _on_switch_body(body: Node3D) -> void:
 func _win() -> void:
 	won = true
 	_play("win")
+	_play("sparkle", 0.9)
+	var par: Array = L().par
 	var stars := 3
-	if elapsed > 240 or eject_count > 8: stars = 2
-	if elapsed > 420 or eject_count > 14: stars = 1
-	win_label.text = "YARD CLEARED!\n%s\nTime %d:%02d · Ejects %d" % [
-		"⭐".repeat(stars) + "".repeat(3 - stars), int(elapsed) / 60, int(elapsed) % 60, eject_count]
+	if elapsed > par[0] * 1.7 or eject_count > par[1] + 5: stars = 2
+	if elapsed > par[0] * 2.6 or eject_count > par[1] + 11: stars = 1
+	_save_stars(stars)
+	for i in range(4):
+		_burst(hole_pos + Vector3(rng.randf_range(-2.5, 2.5), 1.5 + i * 0.4, rng.randf_range(-2.5, 2.5)), 36, 4.2)
+	win_label.text = "LEVEL CLEARED!\n%s\n%s\nTime %d:%02d (par %d:%02d) · Ejects %d" % [
+		"★".repeat(stars) + "☆".repeat(3 - stars), L().name,
+		int(elapsed) / 60, int(elapsed) % 60, int(par[0]) / 60, int(par[0]) % 60, eject_count]
 	win_panel.visible = true
+	win_panel.scale = Vector2(0.7, 0.7)
+	win_panel.pivot_offset = Vector2(280, 190)
+	var tw := create_tween()
+	tw.tween_property(win_panel, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _set_hint(t: String) -> void:
 	hud_hint.text = t
@@ -1080,14 +1544,22 @@ func _update_hud() -> void:
 	if hud_hint.text == "":
 		_set_hint(L().intro)
 
+var cam_shake := 0.0
 func _update_camera(delta: float) -> void:
-	var target := hole_pos * (0.38 if yard().size.x <= 21 else 0.72)
-	var want := target + Vector3(0, 16.5, 11.5)
+	var yd := yard()
+	var center := Vector3(yd.position.x + yd.size.x / 2.0, 0, yd.position.y + yd.size.y / 2.0)
+	var follow := clampf(maxf(yd.size.x, yd.size.y) / 34.0, 0.42, 0.85)
+	var target := center.lerp(hole_pos, follow)
+	var zoom := clampf(maxf(yd.size.x, yd.size.y) / 21.0, 1.02, 1.55) + clampf((hole_r - 0.35) * 0.10, 0.0, 0.22)
+	var want := target + Vector3(0, 16.5, 11.5) * zoom
+	if cam_shake > 0.001:
+		want += Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.5, 0.5), rng.randf_range(-1, 1)) * cam_shake
+		cam_shake = lerpf(cam_shake, 0.0, minf(1.0, delta * 7.0))
 	if delta >= 1.0:
 		camera.position = want
 	else:
 		camera.position = camera.position.lerp(want, minf(1.0, delta * 3.0))
-	camera.look_at(target + Vector3(0, 0, -0.6), Vector3.UP)
+	camera.look_at(Vector3(target.x, 0, target.z - 0.6), Vector3.UP)
 
 # ---------------------------------------------------------------- dev modes
 func _run_test() -> void:
@@ -1137,14 +1609,15 @@ func _run_test() -> void:
 			p.body.position.y = TYPES[p.type][2].y / 2.0 + 0.05
 			p.state = "idle"
 		var guard := 0
-		while p.state not in ["stored", "eating"] and guard < 60:
+		while p.state not in ["stored", "eating"] and guard < 100:
 			var ang := guard * 0.9
-			var orb := 0.0 if guard < 24 else 0.25
+			var orb := 0.0 if guard < 20 else (0.35 if guard < 45 else (0.65 if guard < 70 else 0.95))
 			hole_pos = Vector3(p.body.position.x + cos(ang) * orb, 0, p.body.position.z + sin(ang) * orb)
+			hole_vel = Vector3.ZERO
 			await get_tree().create_timer(0.25).timeout
 			guard += 1
 		if p.state not in ["stored", "eating"]:
-			print("TEST FAIL could not eat %s pos=%s hole_r=%.2f eaten=%d" % [p.type, str(p.body.position), hole_r, eaten_count])
+			print("TEST FAIL could not eat %s pos=%s hole_r=%.2f eaten=%d state=%s freeze=%s sleep=%s mask=%d vel=%s hole=%s" % [p.type, str(p.body.position), hole_r, eaten_count, p.state, p.body.freeze, p.body.sleeping, p.body.collision_mask, str(p.body.linear_velocity), str(hole_pos)])
 			get_tree().quit(1)
 			return
 		await get_tree().create_timer(0.6).timeout
@@ -1166,17 +1639,13 @@ func _run_screenshot(args: Array) -> void:
 	# stage a lively mid-game moment: hole grown, near grill, some props gone
 	hole_target_r = 0.85
 	hole_r = 0.85
-	hole_pos = Vector3(-5.2, 0, 2.6)
-	facing = Vector3(-0.7, 0, 0.7).normalized()
-	for i in range(8):
-		var p: Dictionary = props[i]
-		p.state = "stored"
-		p.body.visible = false
-		p.body.position = Vector3(0, -50, 0)
-		stored.append(p)
-	eaten_count = 8
+	hole_pos = L().get("start", Vector3(-5, 0, 0)) + Vector3(2.2, 0, -1.2)
+	if not in_shape(hole_pos.x, hole_pos.z, 0.4):
+		hole_pos = L().get("start", Vector3(-5, 0, 0))
+	facing = Vector3(0.7, 0, -0.7).normalized()
+	eaten_count = 0
 	_update_hud()
-	_set_hint("SPACE / EJECT catapults your last snack!")
+	_set_hint(L().intro)
 	await get_tree().create_timer(1.2).timeout
 	_update_camera(1.0)
 	await RenderingServer.frame_post_draw
